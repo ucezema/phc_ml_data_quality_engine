@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facility Crosswalk & ID Reconciliation — PHC Register AI</title>
+<style>
+  body{margin:0;padding:40px;background:#fff;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+  .page{max-width:960px;margin:0 auto}
+  h1{font-size:22px;font-weight:600;color:#1B3A5C;margin:0 0 4px}
+  .subtitle{font-size:14px;color:#666;margin-bottom:28px}
+  svg{width:100%;height:auto;display:block}
+  table{width:100%;border-collapse:collapse;margin-top:20px;font-size:13px}
+  th{text-align:left;padding:10px 14px;background:#1B3A5C;color:#fff;font-weight:500}
+  td{padding:8px 14px;border-bottom:1px solid #eee}
+  .mono{font-family:Consolas,'Courier New',monospace;font-size:12px;background:#f5f5f0;padding:2px 6px;border-radius:3px}
+  @media print{body{padding:20px}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Facility Crosswalk & ID Reconciliation</h1>
+<p class="subtitle">How to extract PHC lists from ePHC and DHIS2, reconcile different IDs, and build the facility_crosswalk.csv</p>
+
+<svg viewBox="0 0 820 520" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+
+<!-- ePHC source -->
+<rect x="40" y="30" width="320" height="130" rx="10" fill="#EEEDFE" stroke="#534AB7" stroke-width=".7"/>
+<text x="200" y="54" text-anchor="middle" font-size="14" font-weight="600" fill="#26215C">ePHC PostgreSQL</text>
+
+<text x="60" y="80" font-size="12" font-weight="600" fill="#3C3489">SQL query:</text>
+<text x="60" y="98" font-size="11" font-family="Consolas" fill="#534AB7">SELECT id, name, lga, ward</text>
+<text x="60" y="114" font-size="11" font-family="Consolas" fill="#534AB7">FROM health_facilities</text>
+<text x="60" y="130" font-size="11" font-family="Consolas" fill="#534AB7">ORDER BY lga, name;</text>
+<text x="60" y="150" font-size="10" fill="#3C3489">Returns: ephc_id (int), facility_name, lga, ward</text>
+
+<!-- DHIS2 source -->
+<rect x="460" y="30" width="320" height="130" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width=".7"/>
+<text x="620" y="54" text-anchor="middle" font-size="14" font-weight="600" fill="#042C53">DHIS2 REST API</text>
+
+<text x="480" y="80" font-size="12" font-weight="600" fill="#0C447C">API call:</text>
+<text x="480" y="98" font-size="10" font-family="Consolas" fill="#185FA5">GET /api/organisationUnits</text>
+<text x="480" y="114" font-size="10" font-family="Consolas" fill="#185FA5">?filter=level:eq:FACILITY_LEVEL</text>
+<text x="480" y="130" font-size="10" font-family="Consolas" fill="#185FA5">&amp;filter=ancestors.id:eq:ENUGU_UID</text>
+<text x="480" y="146" font-size="10" font-family="Consolas" fill="#185FA5">&amp;fields=id,name,parent[name]&amp;paging=false</text>
+
+<!-- Arrows down -->
+<line x1="200" y1="160" x2="200" y2="200" stroke="#534AB7" stroke-width="1" marker-end="url(#a)"/>
+<line x1="620" y1="160" x2="620" y2="200" stroke="#185FA5" stroke-width="1" marker-end="url(#a)"/>
+
+<!-- Export boxes -->
+<rect x="100" y="202" width="200" height="44" rx="7" fill="#CECBF6" stroke="#534AB7" stroke-width=".5"/>
+<text x="200" y="228" text-anchor="middle" font-size="12" font-weight="600" fill="#26215C" dominant-baseline="central">ephc_facilities.csv</text>
+
+<rect x="520" y="202" width="200" height="44" rx="7" fill="#B5D4F4" stroke="#185FA5" stroke-width=".5"/>
+<text x="620" y="228" text-anchor="middle" font-size="12" font-weight="600" fill="#042C53" dominant-baseline="central">dhis2_facilities.csv</text>
+
+<!-- Arrows converge to notebook -->
+<line x1="200" y1="246" x2="340" y2="290" stroke="#534AB7" stroke-width="1" marker-end="url(#a)"/>
+<line x1="620" y1="246" x2="480" y2="290" stroke="#185FA5" stroke-width="1" marker-end="url(#a)"/>
+
+<!-- Jupyter reconciliation -->
+<rect x="260" y="286" width="300" height="100" rx="10" fill="#FAEEDA" stroke="#854F0B" stroke-width=".7"/>
+<text x="410" y="310" text-anchor="middle" font-size="13" font-weight="600" fill="#412402">Jupyter notebook reconciliation</text>
+<text x="410" y="330" text-anchor="middle" font-size="11" fill="#854F0B">1. Load both CSVs into Pandas</text>
+<text x="410" y="346" text-anchor="middle" font-size="11" fill="#854F0B">2. Normalize names (lowercase, strip suffixes)</text>
+<text x="410" y="362" text-anchor="middle" font-size="11" fill="#854F0B">3. Fuzzy match within each LGA (fuzzywuzzy)</text>
+<text x="410" y="378" text-anchor="middle" font-size="11" fill="#854F0B">4. Manual review + correction of mismatches</text>
+
+<line x1="410" y1="386" x2="410" y2="418" stroke="#854F0B" stroke-width="1" marker-end="url(#a)"/>
+
+<!-- Final crosswalk -->
+<rect x="170" y="420" width="480" height="80" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width=".7"/>
+<text x="410" y="444" text-anchor="middle" font-size="14" font-weight="600" fill="#04342C">data/reference/facility_crosswalk.csv</text>
+<text x="410" y="466" text-anchor="middle" font-size="11" fill="#0F6E56">Columns: ephc_id | ephc_name | dhis2_uid | dhis2_name | lga | ward | match_confidence</text>
+<text x="410" y="484" text-anchor="middle" font-size="11" fill="#085041">Committed to repo (no patient data) — verified manually — ~260 rows</text>
+</svg>
+
+<h2 style="font-size:16px;color:#1B3A5C;margin:28px 0 12px">Example facility_crosswalk.csv</h2>
+<table>
+  <tr><th>ephc_id</th><th>ephc_name</th><th>dhis2_uid</th><th>dhis2_name</th><th>lga</th><th>ward</th><th>match_confidence</th></tr>
+  <tr><td>214</td><td>Abakpa PHC</td><td class="mono">Abc12XyZ90k</td><td>Abakpa Nike PHC</td><td>Enugu East</td><td>Abakpa Nike</td><td>auto (95%)</td></tr>
+  <tr><td>87</td><td>Uwani Health Centre</td><td class="mono">Def45Rst67u</td><td>Uwani HC</td><td>Enugu South</td><td>Uwani</td><td>auto (88%)</td></tr>
+  <tr><td>156</td><td>Obiagu PHC</td><td class="mono">Ghi78Uvw01x</td><td>Obiagu Primary HC</td><td>Enugu South</td><td>Obiagu</td><td>manual</td></tr>
+  <tr><td>301</td><td>Nsukka Central PHC</td><td class="mono">Jkl90Abc23y</td><td>Central PHC Nsukka</td><td>Nsukka</td><td>Nsukka Urban</td><td>auto (82%)</td></tr>
+</table>
+</div>
+</body>
+</html>

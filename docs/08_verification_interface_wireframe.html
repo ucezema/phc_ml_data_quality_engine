@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verification Interface Wireframe — PHC Register AI</title>
+<style>
+  body{margin:0;padding:40px;background:#f5f5f0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+  .page{max-width:1000px;margin:0 auto}
+  h1{font-size:22px;font-weight:600;color:#1B3A5C;margin:0 0 4px}
+  .subtitle{font-size:14px;color:#666;margin-bottom:24px}
+
+  .wf{background:#fff;border:1px solid #ddd;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+  .wf-header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid #eee;background:#fafafa}
+  .wf-header h3{font-size:16px;font-weight:600;margin:0;color:#1B3A5C}
+  .wf-meta{display:flex;gap:16px;font-size:12px;color:#888}
+  .badge{padding:3px 12px;border-radius:12px;font-size:11px;font-weight:600}
+  .badge-blue{background:#E6F1FB;color:#185FA5}
+  .badge-amber{background:#FAEEDA;color:#854F0B}
+  .badge-green{background:#EAF3DE;color:#3B6D11}
+  .badge-red{background:#FCEBEB;color:#A32D2D}
+
+  .wf-main{display:grid;grid-template-columns:1fr 1.5fr;min-height:400px}
+  .wf-img{background:#f0f0ea;padding:20px;display:flex;flex-direction:column;gap:10px;border-right:1px solid #eee}
+  .wf-img-box{flex:1;min-height:240px;border:2px dashed #ccc;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:14px;flex-direction:column;gap:8px}
+  .wf-img-controls{display:flex;gap:8px}
+  .wf-img-controls button{font-size:12px;padding:5px 14px;background:#fff;border:1px solid #ccc;border-radius:6px;cursor:pointer;color:#555}
+  .wf-img-controls button:hover{background:#f0f0ea}
+
+  .wf-data{padding:16px;overflow-x:auto}
+  .wf-table{width:100%;border-collapse:collapse;font-size:12px}
+  .wf-table th{text-align:left;padding:8px 10px;font-weight:600;font-size:11px;color:#888;border-bottom:2px solid #eee;white-space:nowrap}
+  .wf-table td{padding:6px 10px;border-bottom:1px solid #f0f0f0}
+  .wf-table tr:hover{background:#fafafa}
+  .ed{background:#fff;border:1px solid #ddd;border-radius:4px;padding:3px 8px;font-size:12px;font-family:'Consolas',monospace;color:#333;min-width:40px}
+  .ed-warn{border-color:#EF9F27;background:#FFF8E8}
+  .ed-redact{background:#f0f0ea;color:#aaa;font-style:italic;border-color:#ddd}
+  .conf{display:inline-block;width:32px;height:5px;border-radius:3px}
+  .conf-hi{background:#97C459}
+  .conf-md{background:#EF9F27}
+  .conf-lo{background:#E24B4A}
+  .btn-sm{font-size:11px;padding:4px 12px;border:none;border-radius:6px;cursor:pointer;font-weight:500}
+  .btn-accept{background:#EAF3DE;color:#3B6D11}
+  .btn-review{background:#FAEEDA;color:#854F0B}
+
+  .wf-footer{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-top:1px solid #eee;background:#fafafa}
+  .wf-footer-stats{display:flex;gap:16px;font-size:12px;color:#888}
+  .wf-footer-right{display:flex;gap:10px;align-items:center}
+  .wf-nav{display:flex;align-items:center;gap:8px;font-size:12px;color:#888}
+  .wf-nav button{font-size:12px;padding:5px 12px;background:#fff;border:1px solid #ccc;border-radius:6px;cursor:pointer}
+  .btn-primary{background:#185FA5;color:#fff;border:none;padding:8px 24px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+  .btn-primary:hover{background:#0C447C}
+
+  .legend-bar{display:flex;gap:20px;padding:12px 20px;border-top:1px solid #f0f0f0;font-size:11px;color:#888;align-items:center}
+  .legend-bar .conf{margin-right:4px}
+
+  .note-box{margin-top:20px;padding:14px 18px;background:#E6F1FB;border-radius:8px;border-left:4px solid #185FA5;font-size:13px;color:#042C53;line-height:1.6}
+
+  @media(max-width:700px){.wf-main{grid-template-columns:1fr}}
+  @media print{body{padding:20px;background:#fff}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Verification Interface Wireframe</h1>
+<p class="subtitle">Human-in-the-loop review: register photo on left, extracted data table on right. Privacy-preserving — names are redacted.</p>
+
+<div class="wf">
+  <div class="wf-header">
+    <div style="display:flex;align-items:center;gap:12px">
+      <h3>Register verification</h3>
+      <span class="badge badge-blue">ANC register</span>
+    </div>
+    <div class="wf-meta">
+      <span>Uwani PHC</span>
+      <span>January 2026</span>
+      <span>Page 3 of 8</span>
+    </div>
+  </div>
+
+  <div class="wf-main">
+    <div class="wf-img">
+      <div class="wf-img-box">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        Register page photograph
+        <span style="font-size:11px">Zoomable &amp; pannable</span>
+      </div>
+      <div class="wf-img-controls">
+        <button>Zoom in</button>
+        <button>Zoom out</button>
+        <button>Rotate</button>
+        <button>Fit</button>
+      </div>
+    </div>
+
+    <div class="wf-data">
+      <table class="wf-table">
+        <thead>
+          <tr>
+            <th>S/N</th>
+            <th>Patient ID</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>GA (wks)</th>
+            <th>Parity</th>
+            <th>BP</th>
+            <th>Conf.</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input class="ed" value="041" style="width:36px"></td>
+            <td><input class="ed" value="EN-UW-041" style="width:80px"></td>
+            <td><input class="ed ed-redact" value="[REDACTED]" style="width:80px" disabled></td>
+            <td><input class="ed" value="28" style="width:34px"></td>
+            <td><input class="ed" value="24" style="width:34px"></td>
+            <td><input class="ed" value="2" style="width:28px"></td>
+            <td><input class="ed" value="120/80" style="width:56px"></td>
+            <td><span class="conf conf-hi" title="High"></span></td>
+            <td><button class="btn-sm btn-accept">Accept</button></td>
+          </tr>
+          <tr>
+            <td><input class="ed" value="042" style="width:36px"></td>
+            <td><input class="ed" value="EN-UW-042" style="width:80px"></td>
+            <td><input class="ed ed-redact" value="[REDACTED]" style="width:80px" disabled></td>
+            <td><input class="ed" value="31" style="width:34px"></td>
+            <td><input class="ed ed-warn" value="16?" style="width:34px"></td>
+            <td><input class="ed" value="0" style="width:28px"></td>
+            <td><input class="ed" value="110/70" style="width:56px"></td>
+            <td><span class="conf conf-md" title="Medium"></span></td>
+            <td><button class="btn-sm btn-review">Review</button></td>
+          </tr>
+          <tr>
+            <td><input class="ed" value="043" style="width:36px"></td>
+            <td><input class="ed" value="EN-UW-043" style="width:80px"></td>
+            <td><input class="ed ed-redact" value="[REDACTED]" style="width:80px" disabled></td>
+            <td><input class="ed ed-warn" value="4" style="width:34px"></td>
+            <td><input class="ed" value="32" style="width:34px"></td>
+            <td><input class="ed" value="3" style="width:28px"></td>
+            <td><input class="ed" value="130/85" style="width:56px"></td>
+            <td><span class="conf conf-lo" title="Low"></span></td>
+            <td><button class="btn-sm btn-review">Review</button></td>
+          </tr>
+          <tr>
+            <td><input class="ed" value="044" style="width:36px"></td>
+            <td><input class="ed" value="EN-UW-044" style="width:80px"></td>
+            <td><input class="ed ed-redact" value="[REDACTED]" style="width:80px" disabled></td>
+            <td><input class="ed" value="25" style="width:34px"></td>
+            <td><input class="ed" value="20" style="width:34px"></td>
+            <td><input class="ed" value="1" style="width:28px"></td>
+            <td><input class="ed" value="115/75" style="width:56px"></td>
+            <td><span class="conf conf-hi" title="High"></span></td>
+            <td><button class="btn-sm btn-accept">Accept</button></td>
+          </tr>
+          <tr style="background:#f8f8f6">
+            <td colspan="7" style="text-align:center;color:#aaa;font-style:italic;padding:10px">+ Add missed entry</td>
+            <td></td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:8px;padding:8px 10px;background:#FFF8E8;border-radius:6px;font-size:11px;color:#854F0B;border:1px solid #FAC775">
+        ⚠ Row 3: Age "4" flagged — likely "24" or "34" (check register photo)
+      </div>
+    </div>
+  </div>
+
+  <div class="legend-bar">
+    <span><span class="conf conf-hi"></span> High confidence</span>
+    <span><span class="conf conf-md"></span> Medium — needs verification</span>
+    <span><span class="conf conf-lo"></span> Low — likely misread</span>
+    <span style="margin-left:auto;color:#aaa">Names are redacted by design — only S/N and Patient ID extracted</span>
+  </div>
+
+  <div class="wf-footer">
+    <div class="wf-footer-stats">
+      <span>4 records extracted</span>
+      <span>2 need review</span>
+      <span>0 rejected</span>
+    </div>
+    <div class="wf-footer-right">
+      <div class="wf-nav">
+        <button>← Prev</button>
+        <span>3 / 8</span>
+        <button>Next →</button>
+      </div>
+      <button class="btn-primary">Approve all &amp; save</button>
+    </div>
+  </div>
+</div>
+
+<div class="note-box">
+  <strong>Privacy-by-design:</strong> The name column is locked and auto-filled with [REDACTED]. The LLM prompt explicitly instructs: "Do NOT extract patient names." Cross-register linkage uses ANC registration numbers (ANC→Delivery) and date-of-birth matching (Delivery→RI) instead of names. This approach strengthens your ethics approval narrative and complies with Nigerian data protection regulations.
+</div>
+</div>
+</body>
+</html>

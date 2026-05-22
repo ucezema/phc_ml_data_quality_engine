@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Architecture Overview — PHC Register AI (Updated)</title>
+<style>
+  body{margin:0;padding:40px;background:#fff;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+  .page{max-width:960px;margin:0 auto}
+  h1{font-size:22px;font-weight:600;color:#1B3A5C;margin:0 0 4px}
+  .subtitle{font-size:14px;color:#666;margin-bottom:28px}
+  svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;padding:12px 16px;background:#f8f8f6;border-radius:8px;font-size:12px;color:#555}
+  .legend-item{display:flex;align-items:center;gap:5px}
+  .legend-dot{width:11px;height:11px;border-radius:3px}
+  @media print{body{padding:20px}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>System Architecture Overview (Updated)</h1>
+<p class="subtitle">Four data sources — Register photos, Monthly Summary Forms, ePHC weekly reports, DHIS2 monthly — with ODK collection pathway and separate ML project</p>
+
+<svg viewBox="0 0 820 980" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+
+<!-- ═══ LAYER 1: DATA CAPTURE ═══ -->
+<rect x="30" y="24" width="760" height="200" rx="16" fill="#E1F5EE" stroke="#0F6E56" stroke-width=".7"/>
+<text x="410" y="50" text-anchor="middle" font-size="15" font-weight="600" fill="#085041">Layer 1 — Data capture (4 sources)</text>
+
+<!-- Register boxes -->
+<rect x="50" y="68" width="128" height="66" rx="7" fill="#9FE1CB" stroke="#0F6E56" stroke-width=".5"/>
+<text x="114" y="90" text-anchor="middle" font-size="12" font-weight="600" fill="#04342C">ANC register</text>
+<text x="114" y="106" text-anchor="middle" font-size="10" fill="#0F6E56">Photo / ODK</text>
+
+<rect x="190" y="68" width="128" height="66" rx="7" fill="#9FE1CB" stroke="#0F6E56" stroke-width=".5"/>
+<text x="254" y="90" text-anchor="middle" font-size="12" font-weight="600" fill="#04342C">RI register</text>
+<text x="254" y="106" text-anchor="middle" font-size="10" fill="#0F6E56">Photo / ODK</text>
+
+<rect x="330" y="68" width="128" height="66" rx="7" fill="#9FE1CB" stroke="#0F6E56" stroke-width=".5"/>
+<text x="394" y="90" text-anchor="middle" font-size="12" font-weight="600" fill="#04342C">Delivery register</text>
+<text x="394" y="106" text-anchor="middle" font-size="10" fill="#0F6E56">Photo / ODK</text>
+
+<rect x="470" y="68" width="128" height="66" rx="7" fill="#FAEEDA" stroke="#854F0B" stroke-width=".5"/>
+<text x="534" y="86" text-anchor="middle" font-size="12" font-weight="600" fill="#412402">Monthly summary</text>
+<text x="534" y="100" text-anchor="middle" font-size="12" font-weight="600" fill="#412402">form (MSF)</text>
+<text x="534" y="118" text-anchor="middle" font-size="10" fill="#854F0B">Photo / ODK — NEW</text>
+
+<!-- ODK collection path -->
+<rect x="618" y="68" width="155" height="66" rx="7" fill="#CECBF6" stroke="#534AB7" stroke-width=".5"/>
+<text x="696" y="86" text-anchor="middle" font-size="12" font-weight="600" fill="#26215C">ODK / KoboToolbox</text>
+<text x="696" y="102" text-anchor="middle" font-size="10" fill="#534AB7">Immediate collection</text>
+<text x="696" y="116" text-anchor="middle" font-size="10" fill="#534AB7">from 330 PHCs</text>
+
+<!-- Arrow ODK to bridge script -->
+<line x1="696" y1="134" x2="696" y2="156" stroke="#534AB7" stroke-width="1" marker-end="url(#a)"/>
+
+<rect x="618" y="158" width="155" height="50" rx="7" fill="#AFA9EC" stroke="#534AB7" stroke-width=".5"/>
+<text x="696" y="177" text-anchor="middle" font-size="11" font-weight="600" fill="#26215C">ODK bridge script</text>
+<text x="696" y="193" text-anchor="middle" font-size="10" fill="#534AB7">Download → rename → S3</text>
+
+<!-- Arrow ODK bridge to S3 -->
+<line x1="618" y1="183" x2="575" y2="183" stroke="#854F0B" stroke-width="1" marker-end="url(#a)"/>
+
+<!-- S3 -->
+<rect x="440" y="158" width="135" height="50" rx="7" fill="#D3D1C7" stroke="#5F5E5A" stroke-width=".5"/>
+<text x="508" y="177" text-anchor="middle" font-size="12" font-weight="600" fill="#2C2C2A">Amazon S3</text>
+<text x="508" y="193" text-anchor="middle" font-size="10" fill="#5F5E5A">Image storage</text>
+
+<!-- Arrows registers to S3 -->
+<path d="M254 134 L508 156" fill="none" stroke="#5F5E5A" stroke-width=".8" marker-end="url(#a)" opacity=".5"/>
+
+<!-- ═══ ARROW L1→L2 ═══ -->
+<line x1="410" y1="224" x2="410" y2="258" stroke="#1D9E75" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- ═══ LAYER 2: LLM EXTRACTION ═══ -->
+<rect x="30" y="262" width="760" height="120" rx="16" fill="#EEEDFE" stroke="#534AB7" stroke-width=".7"/>
+<text x="410" y="288" text-anchor="middle" font-size="15" font-weight="600" fill="#26215C">Layer 2 — LLM extraction (registers + MSF)</text>
+
+<rect x="50" y="302" width="160" height="64" rx="7" fill="#CECBF6" stroke="#534AB7" stroke-width=".5"/>
+<text x="130" y="326" text-anchor="middle" font-size="12" font-weight="600" fill="#26215C">Image preprocessor</text>
+<text x="130" y="344" text-anchor="middle" font-size="10" fill="#534AB7">OpenCV: resize, CLAHE</text>
+
+<rect x="230" y="302" width="180" height="64" rx="7" fill="#CECBF6" stroke="#534AB7" stroke-width=".5"/>
+<text x="320" y="326" text-anchor="middle" font-size="12" font-weight="600" fill="#26215C">Cloud LLM (MVP)</text>
+<text x="320" y="344" text-anchor="middle" font-size="10" fill="#534AB7">Claude Sonnet / GPT-4V</text>
+
+<rect x="430" y="302" width="180" height="64" rx="7" fill="#CECBF6" stroke="#534AB7" stroke-width=".5"/>
+<text x="520" y="326" text-anchor="middle" font-size="12" font-weight="600" fill="#26215C">Local SLM (production)</text>
+<text x="520" y="344" text-anchor="middle" font-size="10" fill="#534AB7">Llama 3.2 Vision / Phi-3</text>
+
+<rect x="630" y="302" width="145" height="64" rx="7" fill="#CECBF6" stroke="#534AB7" stroke-width=".5"/>
+<text x="703" y="326" text-anchor="middle" font-size="12" font-weight="600" fill="#26215C">Pydantic schemas</text>
+<text x="703" y="344" text-anchor="middle" font-size="10" fill="#534AB7">ANC / RI / Del / MSF</text>
+
+<line x1="210" y1="334" x2="228" y2="334" stroke="#534AB7" stroke-width=".8" marker-end="url(#a)"/>
+
+<!-- ═══ ARROW L2→L3 ═══ -->
+<line x1="410" y1="382" x2="410" y2="416" stroke="#7F77DD" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="420" y="404" font-size="10" fill="#534AB7">JSON</text>
+
+<!-- ═══ LAYER 3: HUMAN VERIFICATION ═══ -->
+<rect x="30" y="420" width="760" height="110" rx="16" fill="#FAECE7" stroke="#993C1D" stroke-width=".7"/>
+<text x="410" y="446" text-anchor="middle" font-size="15" font-weight="600" fill="#4A1B0C">Layer 3 — Human verification</text>
+
+<rect x="50" y="462" width="190" height="52" rx="7" fill="#F5C4B3" stroke="#993C1D" stroke-width=".5"/>
+<text x="145" y="484" text-anchor="middle" font-size="12" font-weight="600" fill="#4A1B0C">Review interface</text>
+<text x="145" y="500" text-anchor="middle" font-size="10" fill="#993C1D">Image + data side-by-side</text>
+
+<rect x="260" y="462" width="190" height="52" rx="7" fill="#F5C4B3" stroke="#993C1D" stroke-width=".5"/>
+<text x="355" y="484" text-anchor="middle" font-size="12" font-weight="600" fill="#4A1B0C">Correction log</text>
+<text x="355" y="500" text-anchor="middle" font-size="10" fill="#993C1D">Generates SLM training data</text>
+
+<rect x="470" y="462" width="160" height="52" rx="7" fill="#F5C4B3" stroke="#993C1D" stroke-width=".5"/>
+<text x="550" y="484" text-anchor="middle" font-size="12" font-weight="600" fill="#4A1B0C">PostgreSQL</text>
+<text x="550" y="500" text-anchor="middle" font-size="10" fill="#993C1D">Verified records (no names)</text>
+
+<rect x="650" y="462" width="125" height="52" rx="7" fill="#D3D1C7" stroke="#5F5E5A" stroke-width=".5"/>
+<text x="713" y="484" text-anchor="middle" font-size="12" font-weight="600" fill="#2C2C2A">Privacy filter</text>
+<text x="713" y="500" text-anchor="middle" font-size="10" fill="#5F5E5A">S/N + ID only</text>
+
+<!-- ═══ ARROW L3→L4 ═══ -->
+<line x1="410" y1="530" x2="410" y2="564" stroke="#D85A30" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- ═══ LAYER 4: DATA QUALITY ML ═══ -->
+<rect x="30" y="568" width="760" height="390" rx="16" fill="#E6F1FB" stroke="#185FA5" stroke-width=".7"/>
+<text x="410" y="594" text-anchor="middle" font-size="15" font-weight="600" fill="#042C53">Layer 4 — Data quality anomaly detection (separate project in PyProj)</text>
+
+<!-- Four data source boxes -->
+<rect x="50" y="612" width="150" height="60" rx="7" fill="#B5D4F4" stroke="#185FA5" stroke-width=".5"/>
+<text x="125" y="634" text-anchor="middle" font-size="11" font-weight="600" fill="#042C53">Register extract</text>
+<text x="125" y="652" text-anchor="middle" font-size="10" fill="#185FA5">From Layer 3 (PgSQL)</text>
+
+<rect x="220" y="612" width="150" height="60" rx="7" fill="#FAEEDA" stroke="#854F0B" stroke-width=".5"/>
+<text x="295" y="634" text-anchor="middle" font-size="11" font-weight="600" fill="#412402">MSF extract</text>
+<text x="295" y="652" text-anchor="middle" font-size="10" fill="#854F0B">From Layer 3 (PgSQL)</text>
+
+<rect x="390" y="612" width="150" height="60" rx="7" fill="#CECBF6" stroke="#534AB7" stroke-width=".5"/>
+<text x="465" y="634" text-anchor="middle" font-size="11" font-weight="600" fill="#26215C">ePHC weekly</text>
+<text x="465" y="652" text-anchor="middle" font-size="10" fill="#534AB7">SQL view (read-only)</text>
+
+<rect x="560" y="612" width="150" height="60" rx="7" fill="#B5D4F4" stroke="#185FA5" stroke-width=".5"/>
+<text x="635" y="634" text-anchor="middle" font-size="11" font-weight="600" fill="#042C53">DHIS2 monthly</text>
+<text x="635" y="652" text-anchor="middle" font-size="10" fill="#185FA5">REST API client</text>
+
+<!-- Arrows to facility crosswalk -->
+<line x1="125" y1="672" x2="310" y2="710" stroke="#185FA5" stroke-width=".8" marker-end="url(#a)"/>
+<line x1="295" y1="672" x2="360" y2="710" stroke="#854F0B" stroke-width=".8" marker-end="url(#a)"/>
+<line x1="465" y1="672" x2="430" y2="710" stroke="#534AB7" stroke-width=".8" marker-end="url(#a)"/>
+<line x1="635" y1="672" x2="490" y2="710" stroke="#185FA5" stroke-width=".8" marker-end="url(#a)"/>
+
+<!-- Facility crosswalk -->
+<rect x="270" y="706" width="260" height="44" rx="7" fill="#D3D1C7" stroke="#5F5E5A" stroke-width=".5"/>
+<text x="400" y="732" text-anchor="middle" font-size="12" font-weight="600" fill="#2C2C2A" dominant-baseline="central">Facility crosswalk join (ephc_id ↔ dhis2_uid)</text>
+
+<line x1="400" y1="750" x2="400" y2="770" stroke="#5F5E5A" stroke-width=".8" marker-end="url(#a)"/>
+
+<!-- Feature engineering -->
+<rect x="220" y="772" width="360" height="44" rx="7" fill="#85B7EB" stroke="#185FA5" stroke-width=".5"/>
+<text x="400" y="798" text-anchor="middle" font-size="13" font-weight="600" fill="#042C53" dominant-baseline="central">Feature engineering (discrepancy, ratio, z-score, context)</text>
+
+<line x1="400" y1="816" x2="400" y2="832" stroke="#185FA5" stroke-width=".8" marker-end="url(#a)"/>
+
+<!-- ML models row -->
+<rect x="70" y="834" width="140" height="48" rx="7" fill="#85B7EB" stroke="#185FA5" stroke-width=".5"/>
+<text x="140" y="852" text-anchor="middle" font-size="12" font-weight="600" fill="#042C53">XGBoost / RF</text>
+<text x="140" y="868" text-anchor="middle" font-size="10" fill="#0C447C">Supervised</text>
+
+<rect x="250" y="834" width="140" height="48" rx="7" fill="#85B7EB" stroke="#185FA5" stroke-width=".5"/>
+<text x="320" y="852" text-anchor="middle" font-size="12" font-weight="600" fill="#042C53">Isolation forest</text>
+<text x="320" y="868" text-anchor="middle" font-size="10" fill="#0C447C">Unsupervised</text>
+
+<rect x="430" y="834" width="140" height="48" rx="7" fill="#85B7EB" stroke="#185FA5" stroke-width=".5"/>
+<text x="500" y="852" text-anchor="middle" font-size="12" font-weight="600" fill="#042C53">SHAP explainer</text>
+<text x="500" y="868" text-anchor="middle" font-size="10" fill="#0C447C">Interpretability</text>
+
+<rect x="610" y="834" width="145" height="48" rx="7" fill="#FAEEDA" stroke="#854F0B" stroke-width=".5"/>
+<text x="683" y="852" text-anchor="middle" font-size="12" font-weight="600" fill="#412402">Rule-based</text>
+<text x="683" y="868" text-anchor="middle" font-size="10" fill="#854F0B">Cross-register checks</text>
+
+<!-- Final output -->
+<line x1="400" y1="882" x2="400" y2="910" stroke="#185FA5" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="220" y="912" width="360" height="36" rx="7" fill="#378ADD" stroke="#185FA5" stroke-width=".5"/>
+<text x="400" y="934" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" dominant-baseline="central">Analytics dashboard — anomaly alerts + SHAP</text>
+</svg>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#9FE1CB"></div>Registers (photo)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#FAEEDA"></div>MSF (new source)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#CECBF6"></div>LLM / ePHC path</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#B5D4F4"></div>DHIS2 / ML pipeline</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#F5C4B3"></div>Human verification</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#D3D1C7"></div>Infrastructure</div>
+</div>
+</div>
+</body>
+</html>

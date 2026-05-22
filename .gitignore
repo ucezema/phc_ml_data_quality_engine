@@ -136,6 +136,8 @@ celerybeat.pid
 
 # Environments
 .env
+*.env
+.env*
 .envrc
 .venv
 env/
@@ -205,3 +207,24 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+
+# Data (patient data must never be committed)
+data/raw/
+data/processed/
+data/external/
+
+# ML models (too large for git)
+models/*.pkl
+models/*.joblib
+
+# Media uploads
+media/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+

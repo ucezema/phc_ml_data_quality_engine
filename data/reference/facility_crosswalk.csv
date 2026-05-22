@@ -1,0 +1,20 @@
+ephc_id,ephc_name,dhis2_uid,dhis2_name,lga,phc_type,latitude,longitude,enrollees,is_pilot,match_method,match_confidence,is_verified
+190,Ekoli HC,h0SFd0QsR1C,en Ekoli Health Centre,Aninri,TYPE_2_BHCPF,5.97646,7.6618,0,f,auto_fuzzy,0.77,FALSE
+181,Emudo HC,jQZGFRocfpv,en Emudo Nenwe Health Centre,Aninri,TYPE_2_BHCPF,6.1393,7.53789,0,f,auto_fuzzy,0.53,FALSE
+194,Agbogugu HC,L0m02wbBAiD,en Agbogugu Health Centre,Awgu,TYPE_2_BHCPF,6.260023,7.468137,0,f,auto_fuzzy,0.84,FALSE
+508,Ibite-Ogbaku HC,R40OfQsRr7y,en Ibite Ogbaku Health Centre,Awgu,TYPE_2_NON_BHCPF,6.208225,7.508674,0,f,auto_fuzzy,0.89,FALSE
+344,Ifemeluma health centre,xehUSHsuDYj,en Ifemelunma Health Centre,Awgu,TYPE_2_NON_BHCPF,6.247603,7.472505,0,f  ,auto_fuzzy,0.82,FALSE
+203,Ihe HC,f7SBX3gVUsQ,en Ihe Health Centre,Awgu,TYPE_2_BHCPF,6.23023,7.45646,0,f,auto_fuzzy,0.67,FALSE
+22,Abakpa PHC,QhIC0jG1X43,en Abakpa Health Centre,Enugu East,TYPE_2_BHCPF,6.47977,7.51567,0,f,auto_fuzzy,0.8,FALSE
+394,Agbogazi Nike HC,Ke69JjpDOPw,en Agbogazi Nike Health Centre,Enugu East,TYPE_2_NON_BHCPF,6.518765,7.514122,0,f   ,auto_fuzzy,0.9,FALSE
+235,Akor HC,ktSJQOMsngA,en Amorji Health Centre,Enugu East,TYPE_2_BHCPF,6.59519,7.58672,0,f,auto_fuzzy,0.46,FALSE
+207,Mgbowo HC,L0m02wbBAiD,en Agbogugu Health Centre,Awgu,TYPE_2_BHCPF,6.11558,7.50077,0,f,auto_fuzzy,0.35,FALSE
+307,Ndiagu Ogboli Health Centre,R40OfQsRr7y,en Ibite Ogbaku Health Centre,Awgu,TYPE_2_NON_BHCPF,6.083902,7.50334,0,f,auto_fuzzy,0.43,FALSE
+347,Nenwenta health center,xehUSHsuDYj,en Ifemelunma Health Centre,Awgu,TYPE_2_NON_BHCPF,6.056791,7.434321,0,f   ,auto_fuzzy,0.48,FALSE
+456,Ngene ugbo HC,R40OfQsRr7y,en Ibite Ogbaku Health Centre,Awgu,TYPE_2_NON_BHCPF,6.163649,7.466895,0,f,auto_fuzzy,0.48,FALSE
+355,Nkwe H/C,f7SBX3gVUsQ,en Ihe Health Centre,Awgu,TYPE_2_NON_BHCPF,6.087362,7.429436,0,f,auto_fuzzy,0.43,FALSE
+498,Alulu HC,JT3aPlggSBQ,en Alulu Nike Health Centre,Enugu East,TYPE_2_NON_BHCPF,6.513427,7.502257,0,f,auto_fuzzy,0.56,FALSE
+238,Amokpo HC,ySKIoLYbarg,en Amokpo Uno Health Centre,Enugu East,TYPE_2_BHCPF,6.528777,7.498467,0,f,auto_fuzzy,0.63,FALSE
+233,Amorji HC,ktSJQOMsngA,en Amorji Health Centre,Enugu East,TYPE_2_BHCPF,6.51454,7.5248,0,f,auto_fuzzy,0.8,FALSE
+390,Edem Nike Health Centre,z6d7uRDZDfQ,en Ako Nike Health Centre,Enugu East,TYPE_2_NON_BHCPF,6.518771,7.514111,0,f,auto_fuzzy,0.6,FALSE
+30,Emene HC,ktSJQOMsngA,en Amorji Health Centre,Enugu East,TYPE_2_NON_BHCPF,6.475823,7.584665,0,f,auto_fuzzy,0.43,FALSE

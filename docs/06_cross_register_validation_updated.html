@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cross-Register Validation & Privacy Design — PHC Register AI</title>
+<style>
+  body{margin:0;padding:40px;background:#fff;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+  .page{max-width:960px;margin:0 auto}
+  h1{font-size:22px;font-weight:600;color:#1B3A5C;margin:0 0 4px}
+  .subtitle{font-size:14px;color:#666;margin-bottom:28px}
+  svg{width:100%;height:auto;display:block}
+  @media print{body{padding:20px}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Cross-Register Validation & Privacy-Preserving Design</h1>
+<p class="subtitle">Maternal-child linkage chain using S/N and ID only (no patient names). MSF as fourth validation checkpoint. Six error detection transition points.</p>
+
+<svg viewBox="0 0 820 780" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+
+<!-- Register boxes with privacy-preserving fields -->
+<rect x="30" y="24" width="188" height="150" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width=".7"/>
+<text x="124" y="48" text-anchor="middle" font-size="14" font-weight="600" fill="#04342C">ANC register</text>
+<text x="124" y="70" text-anchor="middle" font-size="11" fill="#0F6E56">Serial no. (extracted)</text>
+<text x="124" y="86" text-anchor="middle" font-size="11" fill="#0F6E56">Patient ID (extracted)</text>
+<text x="124" y="102" text-anchor="middle" font-size="11" fill="#0F6E56">Age, GA, parity, BP</text>
+<text x="124" y="118" text-anchor="middle" font-size="11" fill="#0F6E56">HIV, TT, IPT, iron/folate</text>
+<text x="124" y="136" text-anchor="middle" font-size="11" fill="#0F6E56">Visit dates</text>
+<text x="124" y="160" text-anchor="middle" font-size="10" font-weight="600" fill="#085041">Name: [REDACTED]</text>
+
+<rect x="232" y="24" width="188" height="150" rx="10" fill="#EEEDFE" stroke="#534AB7" stroke-width=".7"/>
+<text x="326" y="48" text-anchor="middle" font-size="14" font-weight="600" fill="#26215C">Delivery register</text>
+<text x="326" y="70" text-anchor="middle" font-size="11" fill="#534AB7">ANC reg. no. (LINK KEY)</text>
+<text x="326" y="86" text-anchor="middle" font-size="11" fill="#534AB7">Mother ID (extracted)</text>
+<text x="326" y="102" text-anchor="middle" font-size="11" fill="#534AB7">Outcome, mode, weight</text>
+<text x="326" y="118" text-anchor="middle" font-size="11" fill="#534AB7">Baby sex, APGAR</text>
+<text x="326" y="136" text-anchor="middle" font-size="11" fill="#534AB7">Delivery date + time</text>
+<text x="326" y="160" text-anchor="middle" font-size="10" font-weight="600" fill="#3C3489">Name: [REDACTED]</text>
+
+<rect x="434" y="24" width="188" height="150" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width=".7"/>
+<text x="528" y="48" text-anchor="middle" font-size="14" font-weight="600" fill="#042C53">RI register</text>
+<text x="528" y="70" text-anchor="middle" font-size="11" fill="#185FA5">Child ID (extracted)</text>
+<text x="528" y="86" text-anchor="middle" font-size="11" fill="#185FA5">Date of birth (LINK KEY)</text>
+<text x="528" y="102" text-anchor="middle" font-size="11" fill="#185FA5">BCG, OPV0-3 dates</text>
+<text x="528" y="118" text-anchor="middle" font-size="11" fill="#185FA5">Penta1-3, PCV1-3</text>
+<text x="528" y="136" text-anchor="middle" font-size="11" fill="#185FA5">Measles, YF, Vit A</text>
+<text x="528" y="160" text-anchor="middle" font-size="10" font-weight="600" fill="#0C447C">Names: [REDACTED]</text>
+
+<rect x="636" y="24" width="148" height="150" rx="10" fill="#FAEEDA" stroke="#854F0B" stroke-width=".7"/>
+<text x="710" y="44" text-anchor="middle" font-size="13" font-weight="600" fill="#412402">Monthly summary</text>
+<text x="710" y="58" text-anchor="middle" font-size="13" font-weight="600" fill="#412402">form (MSF)</text>
+<text x="710" y="80" text-anchor="middle" font-size="11" fill="#854F0B">ANC totals (tallied)</text>
+<text x="710" y="96" text-anchor="middle" font-size="11" fill="#854F0B">Delivery totals</text>
+<text x="710" y="112" text-anchor="middle" font-size="11" fill="#854F0B">RI doses by antigen</text>
+<text x="710" y="128" text-anchor="middle" font-size="11" fill="#854F0B">Already aggregated</text>
+<text x="710" y="158" text-anchor="middle" font-size="10" font-weight="600" fill="#633806">No names at all</text>
+
+<!-- Link arrows -->
+<line x1="218" y1="94" x2="230" y2="94" stroke="#0F6E56" stroke-width="2" marker-end="url(#a)"/>
+<line x1="420" y1="94" x2="432" y2="94" stroke="#534AB7" stroke-width="2" marker-end="url(#a)"/>
+<text x="224" y="82" font-size="9" font-weight="600" fill="#0F6E56">ANC no.</text>
+<text x="426" y="82" font-size="9" font-weight="600" fill="#534AB7">DOB match</text>
+
+<!-- Privacy callout -->
+<rect x="30" y="192" width="752" height="48" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width=".5"/>
+<text x="56" y="212" font-size="12" font-weight="600" fill="#173404">Privacy-by-design:</text>
+<text x="196" y="212" font-size="12" fill="#3B6D11">Only serial numbers, patient IDs, and clinical data are extracted. Names are explicitly excluded.</text>
+<text x="56" y="230" font-size="11" fill="#3B6D11">Cross-register linkage uses ANC registration numbers (ANC→Delivery) and DOB matching (Delivery→RI) — no names needed.</text>
+
+<!-- Divider -->
+<line x1="30" y1="260" x2="782" y2="260" stroke="#ddd" stroke-width=".5"/>
+
+<!-- Six error detection transition points -->
+<text x="410" y="290" text-anchor="middle" font-size="16" font-weight="600" fill="#1B3A5C">Six error detection transition points</text>
+
+<!-- Row 1: 3 boxes -->
+<rect x="30" y="310" width="232" height="96" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width=".5"/>
+<text x="146" y="332" text-anchor="middle" font-size="12" font-weight="600" fill="#04342C">1. Register → MSF</text>
+<text x="146" y="352" text-anchor="middle" font-size="11" fill="#0F6E56">Tallying errors: health worker</text>
+<text x="146" y="368" text-anchor="middle" font-size="11" fill="#0F6E56">miscounts register entries</text>
+<text x="146" y="386" text-anchor="middle" font-size="10" fill="#085041">Register count ≠ MSF total</text>
+
+<rect x="280" y="310" width="232" height="96" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width=".5"/>
+<text x="396" y="332" text-anchor="middle" font-size="12" font-weight="600" fill="#412402">2. MSF → DHIS2</text>
+<text x="396" y="352" text-anchor="middle" font-size="11" fill="#854F0B">Transcription errors: data enterer</text>
+<text x="396" y="368" text-anchor="middle" font-size="11" fill="#854F0B">mistypes MSF values into DHIS2</text>
+<text x="396" y="386" text-anchor="middle" font-size="10" fill="#633806">MSF total ≠ DHIS2 value</text>
+
+<rect x="530" y="310" width="232" height="96" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width=".5"/>
+<text x="646" y="332" text-anchor="middle" font-size="12" font-weight="600" fill="#26215C">3. Register → ePHC</text>
+<text x="646" y="352" text-anchor="middle" font-size="11" fill="#534AB7">Digital entry errors: different</text>
+<text x="646" y="368" text-anchor="middle" font-size="11" fill="#534AB7">person enters into ePHC system</text>
+<text x="646" y="386" text-anchor="middle" font-size="10" fill="#3C3489">Register count ≠ ePHC total</text>
+
+<!-- Row 2: 3 boxes -->
+<rect x="30" y="424" width="232" height="96" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width=".5"/>
+<text x="146" y="446" text-anchor="middle" font-size="12" font-weight="600" fill="#042C53">4. ePHC → DHIS2</text>
+<text x="146" y="466" text-anchor="middle" font-size="11" fill="#185FA5">System discrepancies: two</text>
+<text x="146" y="482" text-anchor="middle" font-size="11" fill="#185FA5">different reporting systems</text>
+<text x="146" y="500" text-anchor="middle" font-size="10" fill="#0C447C">ePHC monthly ≠ DHIS2 monthly</text>
+
+<rect x="280" y="424" width="232" height="96" rx="8" fill="#FCEBEB" stroke="#A32D2D" stroke-width=".5"/>
+<text x="396" y="446" text-anchor="middle" font-size="12" font-weight="600" fill="#501313">5. MSF → ePHC</text>
+<text x="396" y="466" text-anchor="middle" font-size="11" fill="#A32D2D">Parallel reporting errors: MSF</text>
+<text x="396" y="482" text-anchor="middle" font-size="11" fill="#A32D2D">tallied separately from ePHC</text>
+<text x="396" y="500" text-anchor="middle" font-size="10" fill="#791F1F">MSF total ≠ ePHC total</text>
+
+<rect x="530" y="424" width="232" height="96" rx="8" fill="#FCEBEB" stroke="#A32D2D" stroke-width=".5"/>
+<text x="646" y="446" text-anchor="middle" font-size="12" font-weight="600" fill="#501313">6. Register → DHIS2</text>
+<text x="646" y="466" text-anchor="middle" font-size="11" fill="#A32D2D">End-to-end discrepancy:</text>
+<text x="646" y="482" text-anchor="middle" font-size="11" fill="#A32D2D">cumulative errors across chain</text>
+<text x="646" y="500" text-anchor="middle" font-size="10" fill="#791F1F">Register count ≠ DHIS2 value</text>
+
+<!-- Within-register and statistical -->
+<rect x="30" y="540" width="365" height="96" rx="8" fill="#FBEAF0" stroke="#993556" stroke-width=".5"/>
+<text x="213" y="562" text-anchor="middle" font-size="12" font-weight="600" fill="#4B1528">7. Within-register consistency</text>
+<text x="213" y="582" text-anchor="middle" font-size="11" fill="#993556">ANC 4th visit without 1st–3rd • GA decreasing • Penta3 without Penta1</text>
+<text x="213" y="598" text-anchor="middle" font-size="11" fill="#993556">Non-chronological dates • Implausible birth weights</text>
+<text x="213" y="616" text-anchor="middle" font-size="11" fill="#993556">Negative dropout (more Penta3 than Penta1)</text>
+
+<rect x="413" y="540" width="365" height="96" rx="8" fill="#FBEAF0" stroke="#993556" stroke-width=".5"/>
+<text x="596" y="562" text-anchor="middle" font-size="12" font-weight="600" fill="#4B1528">8. Statistical anomaly patterns</text>
+<text x="596" y="582" text-anchor="middle" font-size="11" fill="#993556">Z-score > 3 vs facility history • Sudden volume spikes</text>
+<text x="596" y="598" text-anchor="middle" font-size="11" fill="#993556">Identical round numbers across LGA (fabrication signal)</text>
+<text x="596" y="616" text-anchor="middle" font-size="11" fill="#993556">Entries on holidays • Weekend entries when facility closed</text>
+
+<!-- Formula summary -->
+<rect x="30" y="656" width="752" height="100" rx="10" fill="#f8f8f6" stroke="#ddd" stroke-width=".5"/>
+<text x="50" y="678" font-size="13" font-weight="600" fill="#1B3A5C">Discrepancy features for ML (per indicator, per facility, per month):</text>
+<text x="50" y="700" font-size="11" font-family="Consolas" fill="#555">diff_reg_msf   = register_count - msf_total        diff_msf_dhis2  = msf_total - dhis2_value</text>
+<text x="50" y="718" font-size="11" font-family="Consolas" fill="#555">diff_reg_ephc  = register_count - ephc_total        diff_ephc_dhis2 = ephc_total - dhis2_value</text>
+<text x="50" y="736" font-size="11" font-family="Consolas" fill="#555">diff_msf_ephc  = msf_total - ephc_total             diff_reg_dhis2  = register_count - dhis2_value</text>
+<text x="50" y="754" font-size="11" fill="#888">+ percentage versions: pct_diff = abs_diff / max(source_a, source_b) for normalization across facility sizes</text>
+</svg>
+</div>
+</body>
+</html>

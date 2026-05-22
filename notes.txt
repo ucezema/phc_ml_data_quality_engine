@@ -1,0 +1,9 @@
+PHASE 1
+1. Data/picture capture form in ODK
+2. Data/Picture capture in ePHC Admin
+3. DHIS2 API access and data pull: You will write a Python class (dhis2_client.py) 
+that handles authentication, constructs the API URLs, makes the requests, 
+and parses the responses into Pandas DataFrames. The key API endpoint 
+is: /api/analytics.json?dimension=dx:DATA_ELEMENT_IDS&dimension=ou:ORG_UNIT_IDS&dimension=pe:PERIODS
+4.Accessing ePHC weekly report data schema
+5. Data Schema Design

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Deployment Architecture — PHC Register AI</title>
+<style>
+  body{margin:0;padding:40px;background:#fff;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+  .page{max-width:960px;margin:0 auto}
+  h1{font-size:22px;font-weight:600;color:#1B3A5C;margin:0 0 4px}
+  .subtitle{font-size:14px;color:#666;margin-bottom:28px}
+  svg{width:100%;height:auto;display:block}
+  .cost-table{width:100%;border-collapse:collapse;margin-top:20px;font-size:13px}
+  .cost-table th{text-align:left;padding:10px 14px;background:#1B3A5C;color:#fff;font-weight:500}
+  .cost-table td{padding:8px 14px;border-bottom:1px solid #eee}
+  .cost-table tr:last-child td{font-weight:600;border-top:2px solid #1B3A5C}
+  @media print{body{padding:20px}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>AWS Deployment Architecture</h1>
+<p class="subtitle">Separate ML project (in PyProj) connecting to existing ePHC via read-only SQL views, DHIS2 via REST API, and S3 for images</p>
+
+<svg viewBox="0 0 820 780" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+
+<!-- Users -->
+<rect x="30" y="16" width="140" height="50" rx="7" fill="#D3D1C7" stroke="#5F5E5A" stroke-width=".5"/>
+<text x="100" y="36" text-anchor="middle" font-size="12" font-weight="600" fill="#2C2C2A">Supervisors</text>
+<text x="100" y="52" text-anchor="middle" font-size="10" fill="#5F5E5A">ODK → phone camera</text>
+
+<rect x="190" y="16" width="140" height="50" rx="7" fill="#D3D1C7" stroke="#5F5E5A" stroke-width=".5"/>
+<text x="260" y="36" text-anchor="middle" font-size="12" font-weight="600" fill="#2C2C2A">Data reviewers</text>
+<text x="260" y="52" text-anchor="middle" font-size="10" fill="#5F5E5A">Verification UI</text>
+
+<rect x="350" y="16" width="140" height="50" rx="7" fill="#D3D1C7" stroke="#5F5E5A" stroke-width=".5"/>
+<text x="420" y="36" text-anchor="middle" font-size="12" font-weight="600" fill="#2C2C2A">M&E officers</text>
+<text x="420" y="52" text-anchor="middle" font-size="10" fill="#5F5E5A">Anomaly dashboard</text>
+
+<rect x="510" y="16" width="140" height="50" rx="7" fill="#D3D1C7" stroke="#5F5E5A" stroke-width=".5"/>
+<text x="580" y="36" text-anchor="middle" font-size="12" font-weight="600" fill="#2C2C2A">ePHC users</text>
+<text x="580" y="52" text-anchor="middle" font-size="10" fill="#5F5E5A">Existing ePHC app</text>
+
+<!-- Arrows down -->
+<line x1="100" y1="66" x2="100" y2="102" stroke="#888" stroke-width=".8" marker-end="url(#a)"/>
+<line x1="260" y1="66" x2="260" y2="102" stroke="#888" stroke-width=".8" marker-end="url(#a)"/>
+<line x1="420" y1="66" x2="420" y2="102" stroke="#888" stroke-width=".8" marker-end="url(#a)"/>
+<line x1="580" y1="66" x2="580" y2="102" stroke="#888" stroke-width=".8" marker-end="url(#a)"/>
+
+<!-- AWS boundary -->
+<rect x="20" y="104" width="780" height="560" rx="18" fill="none" stroke="#185FA5" stroke-width=".8" stroke-dasharray="8 5"/>
+<text x="48" y="126" font-size="11" font-weight="600" fill="#185FA5">AWS Cloud</text>
+
+<!-- ═══ EXISTING ePHC (right side) ═══ -->
+<rect x="480" y="140" width="300" height="200" rx="12" fill="#E1F5EE" stroke="#0F6E56" stroke-width=".7"/>
+<text x="630" y="164" text-anchor="middle" font-size="13" font-weight="600" fill="#04342C">Existing ePHC (EC2)</text>
+<text x="630" y="180" text-anchor="middle" font-size="10" fill="#0F6E56">Your current Django application</text>
+
+<rect x="500" y="194" width="120" height="44" rx="6" fill="#9FE1CB" stroke="#0F6E56" stroke-width=".4"/>
+<text x="560" y="214" text-anchor="middle" font-size="11" font-weight="600" fill="#04342C">Django app</text>
+<text x="560" y="228" text-anchor="middle" font-size="9" fill="#0F6E56">ePHC views/APIs</text>
+
+<rect x="640" y="194" width="120" height="44" rx="6" fill="#9FE1CB" stroke="#0F6E56" stroke-width=".4"/>
+<text x="700" y="214" text-anchor="middle" font-size="11" font-weight="600" fill="#04342C">React frontend</text>
+<text x="700" y="228" text-anchor="middle" font-size="9" fill="#0F6E56">Dashboard</text>
+
+<rect x="500" y="252" width="260" height="44" rx="6" fill="#9FE1CB" stroke="#0F6E56" stroke-width=".4"/>
+<text x="630" y="272" text-anchor="middle" font-size="11" font-weight="600" fill="#04342C">Upload module (Phase 2)</text>
+<text x="630" y="286" text-anchor="middle" font-size="9" fill="#0F6E56">Django endpoint: filename → S3 → DB → 200 OK</text>
+
+<rect x="500" y="308" width="260" height="26" rx="5" fill="#9FE1CB" stroke="#0F6E56" stroke-width=".3"/>
+<text x="630" y="325" text-anchor="middle" font-size="10" font-weight="500" fill="#04342C" dominant-baseline="central">SQL views (ml_monthly_summary)</text>
+
+<!-- ═══ NEW ML PROJECT (left side) ═══ -->
+<rect x="40" y="140" width="420" height="200" rx="12" fill="#EEEDFE" stroke="#534AB7" stroke-width=".7"/>
+<text x="250" y="164" text-anchor="middle" font-size="13" font-weight="600" fill="#26215C">PHC Register AI project (PyProj/phc-register-ai)</text>
+<text x="250" y="180" text-anchor="middle" font-size="10" fill="#534AB7">Separate Django project — public GitHub repo</text>
+
+<rect x="60" y="194" width="120" height="44" rx="6" fill="#CECBF6" stroke="#534AB7" stroke-width=".4"/>
+<text x="120" y="214" text-anchor="middle" font-size="11" font-weight="600" fill="#26215C">Extraction app</text>
+<text x="120" y="228" text-anchor="middle" font-size="9" fill="#534AB7">LLM pipeline</text>
+
+<rect x="200" y="194" width="120" height="44" rx="6" fill="#B5D4F4" stroke="#185FA5" stroke-width=".4"/>
+<text x="260" y="214" text-anchor="middle" font-size="11" font-weight="600" fill="#042C53">Data quality app</text>
+<text x="260" y="228" text-anchor="middle" font-size="9" fill="#185FA5">ML models</text>
+
+<rect x="340" y="194" width="100" height="44" rx="6" fill="#CECBF6" stroke="#534AB7" stroke-width=".4"/>
+<text x="390" y="214" text-anchor="middle" font-size="11" font-weight="600" fill="#26215C">ODK bridge</text>
+<text x="390" y="228" text-anchor="middle" font-size="9" fill="#534AB7">scripts/</text>
+
+<rect x="60" y="252" width="180" height="44" rx="6" fill="#CECBF6" stroke="#534AB7" stroke-width=".4"/>
+<text x="150" y="272" text-anchor="middle" font-size="11" font-weight="600" fill="#26215C">Data connectors</text>
+<text x="150" y="286" text-anchor="middle" font-size="9" fill="#534AB7">dhis2_client.py + ephc_connector.py</text>
+
+<rect x="260" y="252" width="180" height="44" rx="6" fill="#CECBF6" stroke="#534AB7" stroke-width=".4"/>
+<text x="350" y="272" text-anchor="middle" font-size="11" font-weight="600" fill="#26215C">Notebooks</text>
+<text x="350" y="286" text-anchor="middle" font-size="9" fill="#534AB7">Exploration, training, SHAP</text>
+
+<rect x="60" y="308" width="380" height="26" rx="5" fill="#AFA9EC" stroke="#534AB7" stroke-width=".3"/>
+<text x="250" y="325" text-anchor="middle" font-size="10" font-weight="500" fill="#26215C" dominant-baseline="central">Celery tasks (monthly feature computation + model serving)</text>
+
+<!-- Connection: ML project reads ePHC SQL views -->
+<path d="M440 314 L498 314" fill="none" stroke="#0F6E56" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="469" y="306" text-anchor="middle" font-size="9" font-weight="600" fill="#0F6E56">SQL view</text>
+<text x="469" y="330" text-anchor="middle" font-size="8" fill="#0F6E56">read-only</text>
+
+<!-- ═══ SHARED: PostgreSQL ═══ -->
+<rect x="40" y="362" width="360" height="90" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width=".7"/>
+<text x="220" y="386" text-anchor="middle" font-size="13" font-weight="600" fill="#04342C">PostgreSQL (shared DB server)</text>
+<text x="220" y="406" text-anchor="middle" font-size="10" fill="#0F6E56">ePHC tables (existing) — accessed via ml_readonly user</text>
+<text x="220" y="422" text-anchor="middle" font-size="10" fill="#0F6E56">ML project tables: register_images, extracted_records,</text>
+<text x="220" y="438" text-anchor="middle" font-size="10" fill="#0F6E56">monthly_summaries, anomaly_alerts (separate schema)</text>
+
+<!-- ═══ S3 ═══ -->
+<rect x="420" y="362" width="180" height="90" rx="10" fill="#FAEEDA" stroke="#854F0B" stroke-width=".7"/>
+<text x="510" y="386" text-anchor="middle" font-size="13" font-weight="600" fill="#412402">Amazon S3</text>
+<text x="510" y="406" text-anchor="middle" font-size="10" fill="#854F0B">Register + MSF images</text>
+<text x="510" y="422" text-anchor="middle" font-size="10" fill="#854F0B">ML model artifacts (.joblib)</text>
+<text x="510" y="438" text-anchor="middle" font-size="10" fill="#854F0B">ODK bridge uploads here</text>
+
+<!-- GPU instance -->
+<rect x="620" y="362" width="160" height="90" rx="10" fill="#CECBF6" stroke="#534AB7" stroke-width=".7"/>
+<text x="700" y="386" text-anchor="middle" font-size="13" font-weight="600" fill="#26215C">GPU instance</text>
+<text x="700" y="406" text-anchor="middle" font-size="10" fill="#534AB7">g4dn.xlarge (spot)</text>
+<text x="700" y="422" text-anchor="middle" font-size="10" fill="#534AB7">Ollama + Llama 3.2V</text>
+<text x="700" y="438" text-anchor="middle" font-size="10" fill="#534AB7">~$0.16/hr spot</text>
+
+<!-- External services -->
+<rect x="40" y="474" width="180" height="56" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width=".5"/>
+<text x="130" y="496" text-anchor="middle" font-size="12" font-weight="600" fill="#042C53">DHIS2 server</text>
+<text x="130" y="512" text-anchor="middle" font-size="10" fill="#185FA5">REST API (monthly pull)</text>
+
+<rect x="240" y="474" width="180" height="56" rx="8" fill="#CECBF6" stroke="#534AB7" stroke-width=".5"/>
+<text x="330" y="496" text-anchor="middle" font-size="12" font-weight="600" fill="#26215C">KoboToolbox</text>
+<text x="330" y="512" text-anchor="middle" font-size="10" fill="#534AB7">ODK submissions + images</text>
+
+<rect x="440" y="474" width="180" height="56" rx="8" fill="#D3D1C7" stroke="#5F5E5A" stroke-width=".5"/>
+<text x="530" y="496" text-anchor="middle" font-size="12" font-weight="600" fill="#2C2C2A">Anthropic API</text>
+<text x="530" y="512" text-anchor="middle" font-size="10" fill="#5F5E5A">Claude Sonnet (MVP only)</text>
+
+<!-- Connection lines to external -->
+<line x1="150" y1="340" x2="130" y2="472" stroke="#185FA5" stroke-width=".8" marker-end="url(#a)"/>
+<line x1="390" y1="340" x2="330" y2="472" stroke="#534AB7" stroke-width=".8" marker-end="url(#a)"/>
+</svg>
+
+<table class="cost-table">
+  <tr><th>Component</th><th>Monthly cost</th><th>Notes</th></tr>
+  <tr><td>EC2 (existing ePHC server)</td><td>Already covered</td><td>ePHC budget; ML project connects remotely</td></tr>
+  <tr><td>PostgreSQL (shared)</td><td>Already covered</td><td>ML tables in separate schema, read-only views</td></tr>
+  <tr><td>S3 storage</td><td>$2–5</td><td>Register + MSF images (~10KB–2MB each)</td></tr>
+  <tr><td>GPU spot instance</td><td>$15–30</td><td>On-demand batch processing only</td></tr>
+  <tr><td>Cloud API (MVP phase)</td><td>$5–15</td><td>Testing only; replaced by local SLM</td></tr>
+  <tr><td>KoboToolbox</td><td>Free</td><td>Using existing account</td></tr>
+  <tr><td style="background:#f0f7ff">Total estimated</td><td style="background:#f0f7ff">$22–50/month</td><td style="background:#f0f7ff">Drops to ~$17–35 after MVP phase</td></tr>
+</table>
+</div>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DHIS2 API Access — Step by Step</title>
+<style>
+  body{margin:0;padding:40px;background:#fff;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+  .page{max-width:960px;margin:0 auto}
+  h1{font-size:22px;font-weight:600;color:#1B3A5C;margin:0 0 4px}
+  .subtitle{font-size:14px;color:#666;margin-bottom:28px}
+  svg{width:100%;height:auto;display:block}
+  .code-block{background:#1e1e2e;color:#cdd6f4;padding:16px 20px;border-radius:8px;font-family:Consolas,'Courier New',monospace;font-size:12px;line-height:1.7;overflow-x:auto;margin:16px 0}
+  .code-block .comment{color:#6c7086}
+  .code-block .keyword{color:#cba6f7}
+  .code-block .string{color:#a6e3a1}
+  .code-block .func{color:#89b4fa}
+  h2{font-size:16px;font-weight:600;color:#1B3A5C;margin:24px 0 8px}
+  p{font-size:14px;line-height:1.6;color:#444;margin:0 0 12px}
+  .step-num{display:inline-block;width:28px;height:28px;background:#185FA5;color:#fff;border-radius:50%;text-align:center;line-height:28px;font-size:13px;font-weight:600;margin-right:8px}
+  @media print{body{padding:20px}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>DHIS2 REST API Access — Step by Step</h1>
+<p class="subtitle">Complete guide to pulling aggregate data for all PHC facilities under Enugu State, with dhis2_client.py class specification</p>
+
+<svg viewBox="0 0 820 480" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+
+<!-- Step 1 -->
+<rect x="40" y="30" width="180" height="78" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width=".5"/>
+<text x="50" y="50" font-size="10" font-weight="600" fill="#0C447C">STEP 1</text>
+<text x="130" y="70" text-anchor="middle" font-size="12" font-weight="600" fill="#042C53">Store credentials</text>
+<text x="130" y="86" text-anchor="middle" font-size="10" fill="#185FA5">.env file (gitignored)</text>
+<text x="130" y="100" text-anchor="middle" font-size="9" font-family="Consolas" fill="#185FA5">DHIS2_BASE_URL, USER, PASS</text>
+
+<line x1="220" y1="69" x2="260" y2="69" stroke="#185FA5" stroke-width="1" marker-end="url(#a)"/>
+
+<!-- Step 2 -->
+<rect x="263" y="30" width="190" height="78" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width=".5"/>
+<text x="273" y="50" font-size="10" font-weight="600" fill="#0C447C">STEP 2</text>
+<text x="358" y="70" text-anchor="middle" font-size="12" font-weight="600" fill="#042C53">Find data element IDs</text>
+<text x="358" y="86" text-anchor="middle" font-size="10" fill="#185FA5">/api/dataElements</text>
+<text x="358" y="100" text-anchor="middle" font-size="9" fill="#185FA5">Search by name: "ANC", "Penta"</text>
+
+<line x1="453" y1="69" x2="493" y2="69" stroke="#185FA5" stroke-width="1" marker-end="url(#a)"/>
+
+<!-- Step 3 -->
+<rect x="496" y="30" width="148" height="78" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width=".5"/>
+<text x="506" y="50" font-size="10" font-weight="600" fill="#0C447C">STEP 3</text>
+<text x="570" y="70" text-anchor="middle" font-size="12" font-weight="600" fill="#042C53">Find org unit UIDs</text>
+<text x="570" y="86" text-anchor="middle" font-size="10" fill="#185FA5">/api/organisationUnits</text>
+<text x="570" y="100" text-anchor="middle" font-size="9" fill="#185FA5">All PHCs under Enugu</text>
+
+<line x1="644" y1="69" x2="672" y2="69" stroke="#185FA5" stroke-width="1" marker-end="url(#a)"/>
+
+<!-- Step 4 -->
+<rect x="675" y="30" width="108" height="78" rx="8" fill="#B5D4F4" stroke="#185FA5" stroke-width=".7"/>
+<text x="685" y="50" font-size="10" font-weight="600" fill="#0C447C">STEP 4</text>
+<text x="729" y="70" text-anchor="middle" font-size="12" font-weight="600" fill="#042C53">Pull analytics</text>
+<text x="729" y="86" text-anchor="middle" font-size="10" fill="#185FA5">/api/analytics</text>
+
+<!-- API call detail -->
+<line x1="729" y1="108" x2="729" y2="142" stroke="#185FA5" stroke-width="1" marker-end="url(#a)"/>
+
+<rect x="40" y="144" width="740" height="120" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width=".7"/>
+<text x="60" y="168" font-size="13" font-weight="600" fill="#042C53">The key API call (fetches ALL facilities at once)</text>
+<text x="60" y="192" font-size="11" font-family="Consolas" fill="#185FA5">GET {base_url}/api/analytics.json</text>
+<text x="60" y="212" font-size="11" font-family="Consolas" fill="#185FA5">  ?dimension=dx:{DE_1};{DE_2};{DE_3}...    ← data element UIDs (what)</text>
+<text x="60" y="232" font-size="11" font-family="Consolas" fill="#185FA5">  &amp;dimension=ou:LEVEL-{N};{ENUGU_UID}       ← all facilities under Enugu (where)</text>
+<text x="60" y="252" font-size="11" font-family="Consolas" fill="#185FA5">  &amp;dimension=pe:202601;202602;202603        ← periods as YYYYMM (when)</text>
+
+<!-- Response -->
+<line x1="410" y1="264" x2="410" y2="290" stroke="#185FA5" stroke-width="1" marker-end="url(#a)"/>
+
+<rect x="40" y="292" width="740" height="100" rx="10" fill="#FAEEDA" stroke="#854F0B" stroke-width=".7"/>
+<text x="60" y="316" font-size="13" font-weight="600" fill="#412402">JSON response structure</text>
+<text x="60" y="340" font-size="11" font-family="Consolas" fill="#854F0B">{"headers": [{"name":"dx"}, {"name":"ou"}, {"name":"pe"}, {"name":"value"}],</text>
+<text x="60" y="358" font-size="11" font-family="Consolas" fill="#854F0B"> "rows": [["ANC_1st_visit_UID", "Abakpa_PHC_UID", "202601", "45"],</text>
+<text x="60" y="376" font-size="11" font-family="Consolas" fill="#854F0B">         ["ANC_1st_visit_UID", "Uwani_HC_UID",    "202601", "32"], ...]}</text>
+
+<!-- Parse to DataFrame -->
+<line x1="410" y1="392" x2="410" y2="418" stroke="#854F0B" stroke-width="1" marker-end="url(#a)"/>
+
+<rect x="200" y="420" width="420" height="50" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width=".7"/>
+<text x="410" y="440" text-anchor="middle" font-size="13" font-weight="600" fill="#04342C">Parse into Pandas DataFrame</text>
+<text x="410" y="458" text-anchor="middle" font-size="11" fill="#0F6E56">Columns: data_element, org_unit, period, value → pivot to wide format</text>
+</svg>
+
+<h2><span class="step-num">1</span>.env file setup</h2>
+<p>Create a <code>.env</code> file in your project root (add <code>.env</code> to <code>.gitignore</code>). It stores credentials that <code>python-dotenv</code> loads at runtime:</p>
+<div class="code-block">
+<span class="comment"># .env (NEVER commit this file)</span><br>
+DHIS2_BASE_URL=<span class="string">https://your-dhis2-instance.org</span><br>
+DHIS2_USERNAME=<span class="string">your_username</span><br>
+DHIS2_PASSWORD=<span class="string">your_password</span><br>
+<br>
+<span class="comment"># ePHC database (read-only user)</span><br>
+EPHC_DB_HOST=<span class="string">your-rds-endpoint.amazonaws.com</span><br>
+EPHC_DB_NAME=<span class="string">ephc_production</span><br>
+EPHC_DB_USER=<span class="string">ml_readonly</span><br>
+EPHC_DB_PASSWORD=<span class="string">secure_password</span><br>
+EPHC_DB_PORT=<span class="string">5432</span>
+</div>
+
+<h2><span class="step-num">2</span>dhis2_client.py class specification</h2>
+<p>This class lives at <code>src/data_connectors/dhis2_client.py</code>. It has four main methods. You will write the code yourself — here is exactly what each method should do, its parameters, and its return value:</p>
+
+<div class="code-block">
+<span class="comment"># CLASS: DHIS2Client</span><br>
+<span class="comment"># Constructor: __init__(self)</span><br>
+<span class="comment">#   - Loads credentials from .env using python-dotenv</span><br>
+<span class="comment">#   - Creates a requests.Session with Basic Auth set</span><br>
+<span class="comment">#   - Stores base_url, session as instance attributes</span><br>
+<br>
+<span class="comment"># METHOD 1: get_data_elements(self, search_term: str) → pd.DataFrame</span><br>
+<span class="comment">#   - Calls GET {base_url}/api/dataElements</span><br>
+<span class="comment">#       ?filter=name:ilike:{search_term}</span><br>
+<span class="comment">#       &amp;fields=id,name,shortName</span><br>
+<span class="comment">#       &amp;paging=false</span><br>
+<span class="comment">#   - Returns DataFrame with columns: id, name, shortName</span><br>
+<span class="comment">#   - Use this to find UIDs for "ANC", "Penta", "delivery", etc.</span><br>
+<br>
+<span class="comment"># METHOD 2: get_org_units(self, parent_uid: str, level: int) → pd.DataFrame</span><br>
+<span class="comment">#   - Calls GET {base_url}/api/organisationUnits</span><br>
+<span class="comment">#       ?filter=level:eq:{level}</span><br>
+<span class="comment">#       &amp;filter=ancestors.id:eq:{parent_uid}</span><br>
+<span class="comment">#       &amp;fields=id,name,parent[id,name]</span><br>
+<span class="comment">#       &amp;paging=false</span><br>
+<span class="comment">#   - Returns DataFrame: dhis2_uid, name, parent_name (LGA)</span><br>
+<span class="comment">#   - parent_uid = Enugu State UID, level = facility level (usually 5)</span><br>
+<br>
+<span class="comment"># METHOD 3: get_analytics(self, data_element_uids: list,</span><br>
+<span class="comment">#                          parent_uid: str, level: int,</span><br>
+<span class="comment">#                          periods: list) → pd.DataFrame</span><br>
+<span class="comment">#   - Joins data_element_uids with ";" for the dx dimension</span><br>
+<span class="comment">#   - Sets ou dimension to "LEVEL-{level};{parent_uid}"</span><br>
+<span class="comment">#   - Joins periods with ";" (format: YYYYMM, e.g., "202601")</span><br>
+<span class="comment">#   - Calls GET {base_url}/api/analytics.json</span><br>
+<span class="comment">#       ?dimension=dx:{joined_des}</span><br>
+<span class="comment">#       &amp;dimension=ou:LEVEL-{level};{parent_uid}</span><br>
+<span class="comment">#       &amp;dimension=pe:{joined_periods}</span><br>
+<span class="comment">#   - Parses response["rows"] into a DataFrame</span><br>
+<span class="comment">#   - Pivots from long to wide format:</span><br>
+<span class="comment">#       rows: org_unit × period</span><br>
+<span class="comment">#       columns: one per data element</span><br>
+<span class="comment">#   - Returns the pivoted DataFrame</span><br>
+<br>
+<span class="comment"># METHOD 4: get_monthly_summary(self, months: list) → pd.DataFrame</span><br>
+<span class="comment">#   - High-level convenience method</span><br>
+<span class="comment">#   - Calls get_analytics with your pre-configured data element UIDs</span><br>
+<span class="comment">#   - Renames columns to match your standardized schema</span><br>
+<span class="comment">#   - Adds source="dhis2" column</span><br>
+<span class="comment">#   - Returns ready-to-merge DataFrame</span>
+</div>
+
+<h2><span class="step-num">3</span>ePHC SQL views for automated data access</h2>
+<p>Instead of manual CSV exports, create read-only SQL views in your ePHC database. Your ML project connects as <code>ml_readonly</code> user and queries these views:</p>
+
+<div class="code-block">
+<span class="comment">-- Run this once in your ePHC database as the admin user</span><br>
+<br>
+<span class="comment">-- Step A: Create a read-only user</span><br>
+<span class="keyword">CREATE USER</span> ml_readonly <span class="keyword">WITH PASSWORD</span> <span class="string">'secure_password'</span>;<br>
+<span class="keyword">GRANT CONNECT ON DATABASE</span> ephc_production <span class="keyword">TO</span> ml_readonly;<br>
+<span class="keyword">GRANT USAGE ON SCHEMA</span> public <span class="keyword">TO</span> ml_readonly;<br>
+<br>
+<span class="comment">-- Step B: Create the monthly summary view</span><br>
+<span class="comment">-- (Adapt table/column names to match YOUR ePHC schema)</span><br>
+<span class="keyword">CREATE VIEW</span> ml_monthly_summary <span class="keyword">AS</span><br>
+<span class="keyword">SELECT</span><br>
+&nbsp;&nbsp;f.id <span class="keyword">AS</span> facility_id,<br>
+&nbsp;&nbsp;f.name <span class="keyword">AS</span> facility_name,<br>
+&nbsp;&nbsp;f.lga,<br>
+&nbsp;&nbsp;date_trunc(<span class="string">'month'</span>, wr.report_date) <span class="keyword">AS</span> month,<br>
+&nbsp;&nbsp;<span class="func">SUM</span>(wr.anc_new) <span class="keyword">AS</span> anc_new_visits,<br>
+&nbsp;&nbsp;<span class="func">SUM</span>(wr.anc_return) <span class="keyword">AS</span> anc_return_visits,<br>
+&nbsp;&nbsp;<span class="func">SUM</span>(wr.deliveries_total) <span class="keyword">AS</span> deliveries_total,<br>
+&nbsp;&nbsp;<span class="func">SUM</span>(wr.bcg_given) <span class="keyword">AS</span> bcg_given,<br>
+&nbsp;&nbsp;<span class="comment">-- ... add all indicator columns ...</span><br>
+&nbsp;&nbsp;<span class="func">COUNT</span>(*) <span class="keyword">AS</span> weeks_reported<br>
+<span class="keyword">FROM</span> weekly_reports wr<br>
+<span class="keyword">JOIN</span> health_facilities f <span class="keyword">ON</span> wr.facility_id = f.id<br>
+<span class="keyword">GROUP BY</span> f.id, f.name, f.lga, date_trunc(<span class="string">'month'</span>, wr.report_date);<br>
+<br>
+<span class="comment">-- Step C: Grant read access to the view</span><br>
+<span class="keyword">GRANT SELECT ON</span> ml_monthly_summary <span class="keyword">TO</span> ml_readonly;
+</div>
+
+<h2><span class="step-num">4</span>ephc_connector.py class specification</h2>
+<p>This class lives at <code>src/data_connectors/ephc_connector.py</code>. It connects to the SQL views you just created:</p>
+
+<div class="code-block">
+<span class="comment"># CLASS: EPHCConnector</span><br>
+<span class="comment"># Constructor: __init__(self)</span><br>
+<span class="comment">#   - Loads DB credentials from .env</span><br>
+<span class="comment">#   - Creates SQLAlchemy engine with read-only connection string</span><br>
+<span class="comment">#   - Connection string format:</span><br>
+<span class="comment">#     postgresql://ml_readonly:password@host:port/dbname</span><br>
+<br>
+<span class="comment"># METHOD: get_monthly_summary(self, start_month, end_month) → pd.DataFrame</span><br>
+<span class="comment">#   - Executes: SELECT * FROM ml_monthly_summary</span><br>
+<span class="comment">#               WHERE month BETWEEN start_month AND end_month</span><br>
+<span class="comment">#   - Uses pd.read_sql() with the SQLAlchemy engine</span><br>
+<span class="comment">#   - Adds source="ephc" column</span><br>
+<span class="comment">#   - Returns DataFrame matching your standardized schema</span><br>
+<br>
+<span class="comment"># METHOD: get_facilities(self) → pd.DataFrame</span><br>
+<span class="comment">#   - Executes: SELECT id, name, lga, ward FROM health_facilities</span><br>
+<span class="comment">#   - Returns DataFrame for crosswalk building</span>
+</div>
+</div>
+</body>
+</html>

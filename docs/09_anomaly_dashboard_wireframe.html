@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anomaly Dashboard Wireframe — PHC Register AI</title>
+<style>
+  body{margin:0;padding:40px;background:#f5f5f0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+  .page{max-width:1000px;margin:0 auto}
+  h1{font-size:22px;font-weight:600;color:#1B3A5C;margin:0 0 4px}
+  .subtitle{font-size:14px;color:#666;margin-bottom:24px}
+
+  .db{background:#fff;border:1px solid #ddd;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+  .db-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #eee}
+  .db-header h3{font-size:18px;font-weight:600;margin:0;color:#1B3A5C}
+  .db-filters{display:flex;gap:8px}
+  .db-filters select{font-size:12px;padding:6px 10px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#555}
+
+  .db-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px 20px}
+  .metric{background:#f8f8f6;border-radius:8px;padding:14px 16px}
+  .metric-label{font-size:11px;color:#888;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+  .metric-value{font-size:26px;font-weight:600;color:#1B3A5C}
+  .metric-sub{font-size:11px;color:#aaa;margin-top:2px}
+  .metric-value.danger{color:#A32D2D}
+  .metric-value.success{color:#3B6D11}
+
+  .section{padding:0 20px 20px}
+  .section-title{font-size:15px;font-weight:600;color:#1B3A5C;margin-bottom:12px;padding-top:8px}
+
+  .alert{border:1px solid #eee;border-radius:10px;padding:14px 18px;margin-bottom:10px}
+  .alert-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .alert-facility{font-size:14px;font-weight:600;color:#333}
+  .sev{font-size:10px;font-weight:600;padding:3px 10px;border-radius:10px}
+  .sev-high{background:#FCEBEB;color:#A32D2D}
+  .sev-med{background:#FAEEDA;color:#854F0B}
+  .sev-low{background:#E6F1FB;color:#185FA5}
+  .alert-body{font-size:13px;color:#666;line-height:1.6}
+  .alert-transition{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;margin-right:6px}
+  .t-reg-msf{background:#E1F5EE;color:#085041}
+  .t-msf-dhis2{background:#FAEEDA;color:#633806}
+  .t-reg-ephc{background:#EEEDFE;color:#3C3489}
+  .t-ephc-dhis2{background:#E6F1FB;color:#0C447C}
+
+  .shap{margin-top:10px;padding:10px 14px;background:#f8f8f6;border-radius:8px}
+  .shap-title{font-size:11px;font-weight:600;color:#888;margin-bottom:8px}
+  .shap-bar{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:11px}
+  .shap-label{min-width:160px;color:#888;text-align:right}
+  .shap-fill{height:7px;border-radius:4px}
+  .shap-val{min-width:40px;font-family:Consolas,monospace;font-size:10px}
+
+  .lga-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+  .lga-cell{padding:10px;border-radius:8px;text-align:center;font-size:11px}
+  .lga-count{font-size:20px;font-weight:600;display:block;margin-bottom:2px}
+
+  .four-source{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+  .source-card{padding:10px;border-radius:8px;text-align:center;font-size:11px;border:1px solid}
+  .source-card .source-val{font-size:18px;font-weight:600;display:block;margin:4px 0}
+
+  @media(max-width:600px){.db-metrics{grid-template-columns:repeat(2,1fr)}}
+  @media print{body{padding:20px;background:#fff}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Data Quality Monitor — Dashboard Wireframe</h1>
+<p class="subtitle">Anomaly alerts with SHAP explanations, four-source comparison, transition point identification, and LGA heatmap</p>
+
+<div class="db">
+  <div class="db-header">
+    <h3>Data quality monitor</h3>
+    <div class="db-filters">
+      <select><option>January 2026</option></select>
+      <select><option>All LGAs (17)</option></select>
+      <select><option>All severity</option></select>
+      <select><option>All transition points</option></select>
+    </div>
+  </div>
+
+  <div class="db-metrics">
+    <div class="metric">
+      <div class="metric-label">Facilities reporting</div>
+      <div class="metric-value">247</div>
+      <div class="metric-sub">of 330 PHCs (74.8%)</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Anomalies detected</div>
+      <div class="metric-value danger">52</div>
+      <div class="metric-sub">across 31 facilities</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">High severity</div>
+      <div class="metric-value danger">9</div>
+      <div class="metric-sub">immediate review needed</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">4-source agreement</div>
+      <div class="metric-value success">78.3%</div>
+      <div class="metric-sub">Reg ↔ MSF ↔ ePHC ↔ DHIS2</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Flagged facilities — detailed alerts</div>
+
+    <!-- Alert 1: High -->
+    <div class="alert">
+      <div class="alert-header">
+        <div>
+          <span class="alert-facility">Obiagu PHC — Enugu South</span>
+          <span class="alert-transition t-reg-msf">Reg→MSF</span>
+          <span class="alert-transition t-msf-dhis2">MSF→DHIS2</span>
+        </div>
+        <span class="sev sev-high">High</span>
+      </div>
+      <div class="alert-body">
+        Register extract shows 31 ANC visits. MSF tallied 48 (tallying error +55%). DHIS2 reports 72 (further inflation at entry). RI Penta3 exceeds Penta1 (negative dropout — biologically implausible). Errors detected at two transition points.
+      </div>
+      <div class="four-source">
+        <div class="source-card" style="background:#E1F5EE;border-color:#0F6E56">
+          <span style="color:#085041">Register</span>
+          <span class="source-val" style="color:#04342C">31</span>
+          <span style="color:#0F6E56">ANC visits</span>
+        </div>
+        <div class="source-card" style="background:#FAEEDA;border-color:#854F0B">
+          <span style="color:#633806">MSF</span>
+          <span class="source-val" style="color:#412402">48</span>
+          <span style="color:#854F0B">ANC visits</span>
+        </div>
+        <div class="source-card" style="background:#EEEDFE;border-color:#534AB7">
+          <span style="color:#3C3489">ePHC</span>
+          <span class="source-val" style="color:#26215C">33</span>
+          <span style="color:#534AB7">ANC visits</span>
+        </div>
+        <div class="source-card" style="background:#E6F1FB;border-color:#185FA5">
+          <span style="color:#0C447C">DHIS2</span>
+          <span class="source-val" style="color:#042C53">72</span>
+          <span style="color:#185FA5">ANC visits</span>
+        </div>
+      </div>
+      <div class="shap">
+        <div class="shap-title">Why flagged — SHAP feature contribution</div>
+        <div class="shap-bar">
+          <span class="shap-label">MSF–DHIS2 ANC discrepancy</span>
+          <div class="shap-fill" style="width:130px;background:#E24B4A"></div>
+          <span class="shap-val" style="color:#A32D2D">+0.38</span>
+        </div>
+        <div class="shap-bar">
+          <span class="shap-label">Register–MSF ANC discrepancy</span>
+          <div class="shap-fill" style="width:100px;background:#E24B4A"></div>
+          <span class="shap-val" style="color:#A32D2D">+0.29</span>
+        </div>
+        <div class="shap-bar">
+          <span class="shap-label">Penta dropout (negative)</span>
+          <div class="shap-fill" style="width:80px;background:#EF9F27"></div>
+          <span class="shap-val" style="color:#854F0B">+0.23</span>
+        </div>
+        <div class="shap-bar">
+          <span class="shap-label">Z-score ANC vs history</span>
+          <div class="shap-fill" style="width:50px;background:#EF9F27"></div>
+          <span class="shap-val" style="color:#854F0B">+0.14</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alert 2: Medium -->
+    <div class="alert">
+      <div class="alert-header">
+        <div>
+          <span class="alert-facility">Udi Town PHC — Udi</span>
+          <span class="alert-transition t-ephc-dhis2">ePHC→DHIS2</span>
+        </div>
+        <span class="sev sev-med">Medium</span>
+      </div>
+      <div class="alert-body">
+        ePHC weekly totals sum to 14 deliveries but DHIS2 reports 28. BCG:livebirth ratio is 2.1 (expected near 1.0). Error localized to ePHC→DHIS2 transition — MSF and register both show 15, suggesting DHIS2 data entry error.
+      </div>
+      <div class="shap">
+        <div class="shap-title">Why flagged — SHAP feature contribution</div>
+        <div class="shap-bar">
+          <span class="shap-label">ePHC–DHIS2 delivery discrepancy</span>
+          <div class="shap-fill" style="width:110px;background:#EF9F27"></div>
+          <span class="shap-val" style="color:#854F0B">+0.35</span>
+        </div>
+        <div class="shap-bar">
+          <span class="shap-label">BCG:livebirth ratio</span>
+          <div class="shap-fill" style="width:76px;background:#EF9F27"></div>
+          <span class="shap-val" style="color:#854F0B">+0.24</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alert 3: Low -->
+    <div class="alert">
+      <div class="alert-header">
+        <div>
+          <span class="alert-facility">Nsukka Central PHC — Nsukka</span>
+          <span class="alert-transition t-reg-ephc">Reg→ePHC</span>
+        </div>
+        <span class="sev sev-low">Low</span>
+      </div>
+      <div class="alert-body">
+        Register shows 52 ANC visits, ePHC reports 48 (minor discrepancy). Within normal variation but flagged due to 3 consecutive months of register > ePHC pattern. MSF and DHIS2 both show 50, suggesting ePHC entry omissions.
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Anomalies by LGA</div>
+    <div class="lga-grid">
+      <div class="lga-cell" style="background:#FCEBEB">
+        <span class="lga-count" style="color:#A32D2D">9</span>
+        <span style="color:#791F1F">Enugu South</span>
+      </div>
+      <div class="lga-cell" style="background:#FAEEDA">
+        <span class="lga-count" style="color:#854F0B">7</span>
+        <span style="color:#633806">Udi</span>
+      </div>
+      <div class="lga-cell" style="background:#FAEEDA">
+        <span class="lga-count" style="color:#854F0B">6</span>
+        <span style="color:#633806">Nsukka</span>
+      </div>
+      <div class="lga-cell" style="background:#E6F1FB">
+        <span class="lga-count" style="color:#185FA5">4</span>
+        <span style="color:#0C447C">Igbo-Etiti</span>
+      </div>
+      <div class="lga-cell" style="background:#E6F1FB">
+        <span class="lga-count" style="color:#185FA5">3</span>
+        <span style="color:#0C447C">Enugu North</span>
+      </div>
+      <div class="lga-cell" style="background:#E6F1FB">
+        <span class="lga-count" style="color:#185FA5">3</span>
+        <span style="color:#0C447C">Enugu East</span>
+      </div>
+      <div class="lga-cell" style="background:#EAF3DE">
+        <span class="lga-count" style="color:#3B6D11">1</span>
+        <span style="color:#27500A">Awgu</span>
+      </div>
+      <div class="lga-cell" style="background:#EAF3DE">
+        <span class="lga-count" style="color:#3B6D11">0</span>
+        <span style="color:#27500A">Ezeagu</span>
+      </div>
+      <div class="lga-cell" style="background:#EAF3DE">
+        <span class="lga-count" style="color:#3B6D11">0</span>
+        <span style="color:#27500A">Oji River</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</body>
+</html>

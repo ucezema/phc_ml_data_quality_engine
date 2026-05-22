@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Four-Source Data Flow — PHC Register AI</title>
+<style>
+  body{margin:0;padding:40px;background:#fff;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+  .page{max-width:960px;margin:0 auto}
+  h1{font-size:22px;font-weight:600;color:#1B3A5C;margin:0 0 4px}
+  .subtitle{font-size:14px;color:#666;margin-bottom:28px}
+  svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;padding:12px 16px;background:#f8f8f6;border-radius:8px;font-size:12px;color:#555}
+  .legend-item{display:flex;align-items:center;gap:5px}
+  .legend-dot{width:11px;height:11px;border-radius:3px}
+  @media print{body{padding:20px}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Four-Source Data Flow & Cross-Validation</h1>
+<p class="subtitle">Register → MSF → DHIS2 transcription chain exposed. ePHC provides parallel digital channel. Facility crosswalk reconciles IDs.</p>
+
+<svg viewBox="0 0 820 860" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+
+<!-- ═══ ROW 1: Four data sources ═══ -->
+<rect x="30" y="30" width="170" height="90" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width=".7"/>
+<text x="115" y="56" text-anchor="middle" font-size="13" font-weight="600" fill="#04342C">Facility registers</text>
+<text x="115" y="74" text-anchor="middle" font-size="11" fill="#0F6E56">ANC, RI, delivery</text>
+<text x="115" y="92" text-anchor="middle" font-size="11" fill="#0F6E56">Per-entry (daily)</text>
+<text x="115" y="108" text-anchor="middle" font-size="10" font-weight="600" fill="#085041">SOURCE 1</text>
+
+<rect x="225" y="30" width="170" height="90" rx="10" fill="#FAEEDA" stroke="#854F0B" stroke-width=".7"/>
+<text x="310" y="52" text-anchor="middle" font-size="13" font-weight="600" fill="#412402">Monthly summary</text>
+<text x="310" y="68" text-anchor="middle" font-size="13" font-weight="600" fill="#412402">form (MSF)</text>
+<text x="310" y="88" text-anchor="middle" font-size="11" fill="#854F0B">Hand-tallied aggregates</text>
+<text x="310" y="108" text-anchor="middle" font-size="10" font-weight="600" fill="#633806">SOURCE 2 (NEW)</text>
+
+<rect x="420" y="30" width="170" height="90" rx="10" fill="#EEEDFE" stroke="#534AB7" stroke-width=".7"/>
+<text x="505" y="56" text-anchor="middle" font-size="13" font-weight="600" fill="#26215C">ePHC system</text>
+<text x="505" y="74" text-anchor="middle" font-size="11" fill="#534AB7">Django + PostgreSQL</text>
+<text x="505" y="92" text-anchor="middle" font-size="11" fill="#534AB7">Weekly aggregates</text>
+<text x="505" y="108" text-anchor="middle" font-size="10" font-weight="600" fill="#3C3489">SOURCE 3</text>
+
+<rect x="615" y="30" width="170" height="90" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width=".7"/>
+<text x="700" y="56" text-anchor="middle" font-size="13" font-weight="600" fill="#042C53">DHIS2</text>
+<text x="700" y="74" text-anchor="middle" font-size="11" fill="#185FA5">National HIS</text>
+<text x="700" y="92" text-anchor="middle" font-size="11" fill="#185FA5">Monthly aggregates</text>
+<text x="700" y="108" text-anchor="middle" font-size="10" font-weight="600" fill="#0C447C">SOURCE 4</text>
+
+<!-- Real-world data flow arrows (register→MSF→DHIS2) -->
+<path d="M200 60 L223 60" fill="none" stroke="#993C1D" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a)"/>
+<path d="M395 60 L418 60" fill="none" stroke="#993C1D" stroke-width="1.5" stroke-dasharray="4 3" opacity=".3"/>
+<path d="M395 75 Q410 75 590 60 L613 60" fill="none" stroke="#993C1D" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a)"/>
+<text x="510" y="46" font-size="9" fill="#993C1D" font-weight="500">MSF → DHIS2 (manual entry)</text>
+<text x="212" y="46" font-size="9" fill="#993C1D" font-weight="500">tally</text>
+
+<!-- ═══ ROW 2: Processing ═══ -->
+<line x1="115" y1="120" x2="115" y2="164" stroke="#0F6E56" stroke-width="1" marker-end="url(#a)"/>
+<line x1="310" y1="120" x2="310" y2="164" stroke="#854F0B" stroke-width="1" marker-end="url(#a)"/>
+<line x1="505" y1="120" x2="505" y2="164" stroke="#534AB7" stroke-width="1" marker-end="url(#a)"/>
+<line x1="700" y1="120" x2="700" y2="164" stroke="#185FA5" stroke-width="1" marker-end="url(#a)"/>
+
+<rect x="35" y="166" width="160" height="64" rx="7" fill="#9FE1CB" stroke="#0F6E56" stroke-width=".5"/>
+<text x="115" y="190" text-anchor="middle" font-size="12" font-weight="600" fill="#04342C">LLM extraction</text>
+<text x="115" y="208" text-anchor="middle" font-size="10" fill="#0F6E56">Count entries → monthly</text>
+<text x="115" y="220" text-anchor="middle" font-size="9" font-style="italic" fill="#0F6E56">No patient names</text>
+
+<rect x="230" y="166" width="160" height="64" rx="7" fill="#FAC775" stroke="#854F0B" stroke-width=".5"/>
+<text x="310" y="190" text-anchor="middle" font-size="12" font-weight="600" fill="#412402">LLM extraction</text>
+<text x="310" y="208" text-anchor="middle" font-size="10" fill="#854F0B">Parse tally totals</text>
+<text x="310" y="220" text-anchor="middle" font-size="9" font-style="italic" fill="#854F0B">Already aggregated</text>
+
+<rect x="425" y="166" width="160" height="64" rx="7" fill="#CECBF6" stroke="#534AB7" stroke-width=".5"/>
+<text x="505" y="190" text-anchor="middle" font-size="12" font-weight="600" fill="#26215C">SQL view query</text>
+<text x="505" y="208" text-anchor="middle" font-size="10" fill="#534AB7">Sum weeks → month</text>
+<text x="505" y="220" text-anchor="middle" font-size="9" font-style="italic" fill="#534AB7">Read-only user</text>
+
+<rect x="620" y="166" width="160" height="64" rx="7" fill="#B5D4F4" stroke="#185FA5" stroke-width=".5"/>
+<text x="700" y="190" text-anchor="middle" font-size="12" font-weight="600" fill="#042C53">DHIS2 API client</text>
+<text x="700" y="208" text-anchor="middle" font-size="10" fill="#185FA5">dhis2_client.py</text>
+<text x="700" y="220" text-anchor="middle" font-size="9" font-style="italic" fill="#185FA5">Basic auth, .env creds</text>
+
+<!-- ═══ ROW 3: Converge to crosswalk ═══ -->
+<line x1="115" y1="230" x2="310" y2="280" stroke="#0F6E56" stroke-width=".8" marker-end="url(#a)"/>
+<line x1="310" y1="230" x2="370" y2="280" stroke="#854F0B" stroke-width=".8" marker-end="url(#a)"/>
+<line x1="505" y1="230" x2="440" y2="280" stroke="#534AB7" stroke-width=".8" marker-end="url(#a)"/>
+<line x1="700" y1="230" x2="510" y2="280" stroke="#185FA5" stroke-width=".8" marker-end="url(#a)"/>
+
+<rect x="240" y="280" width="340" height="62" rx="10" fill="#D3D1C7" stroke="#5F5E5A" stroke-width=".7"/>
+<text x="410" y="304" text-anchor="middle" font-size="13" font-weight="600" fill="#2C2C2A">Facility crosswalk join</text>
+<text x="410" y="322" text-anchor="middle" font-size="11" fill="#5F5E5A">ephc_id ↔ dhis2_uid via facility_crosswalk.csv</text>
+<text x="410" y="336" text-anchor="middle" font-size="10" fill="#5F5E5A">Key: facility_id + month (YYYY-MM)</text>
+
+<line x1="410" y1="342" x2="410" y2="374" stroke="#5F5E5A" stroke-width="1" marker-end="url(#a)"/>
+
+<!-- ═══ ROW 4: Monthly summary ═══ -->
+<rect x="190" y="376" width="440" height="56" rx="10" fill="#F5C4B3" stroke="#993C1D" stroke-width=".7"/>
+<text x="410" y="398" text-anchor="middle" font-size="14" font-weight="600" fill="#4A1B0C">Monthly facility summary table</text>
+<text x="410" y="416" text-anchor="middle" font-size="11" fill="#993C1D">One row per facility × month × source (register, MSF, ePHC, DHIS2)</text>
+
+<line x1="410" y1="432" x2="410" y2="462" stroke="#993C1D" stroke-width="1" marker-end="url(#a)"/>
+
+<!-- ═══ ROW 5: Error detection points ═══ -->
+<rect x="60" y="464" width="700" height="110" rx="10" fill="#FCEBEB" stroke="#A32D2D" stroke-width=".6"/>
+<text x="410" y="488" text-anchor="middle" font-size="14" font-weight="600" fill="#501313">Error detection at every transition point</text>
+
+<rect x="80" y="500" width="150" height="56" rx="7" fill="#F7C1C1" stroke="#A32D2D" stroke-width=".4"/>
+<text x="155" y="520" text-anchor="middle" font-size="11" font-weight="600" fill="#501313">Register → MSF</text>
+<text x="155" y="538" text-anchor="middle" font-size="10" fill="#A32D2D">Tallying errors</text>
+
+<rect x="250" y="500" width="150" height="56" rx="7" fill="#F7C1C1" stroke="#A32D2D" stroke-width=".4"/>
+<text x="325" y="520" text-anchor="middle" font-size="11" font-weight="600" fill="#501313">MSF → DHIS2</text>
+<text x="325" y="538" text-anchor="middle" font-size="10" fill="#A32D2D">Transcription errors</text>
+
+<rect x="420" y="500" width="150" height="56" rx="7" fill="#F7C1C1" stroke="#A32D2D" stroke-width=".4"/>
+<text x="495" y="520" text-anchor="middle" font-size="11" font-weight="600" fill="#501313">Register → ePHC</text>
+<text x="495" y="538" text-anchor="middle" font-size="10" fill="#A32D2D">Digital entry errors</text>
+
+<rect x="590" y="500" width="150" height="56" rx="7" fill="#F7C1C1" stroke="#A32D2D" stroke-width=".4"/>
+<text x="665" y="520" text-anchor="middle" font-size="11" font-weight="600" fill="#501313">ePHC → DHIS2</text>
+<text x="665" y="538" text-anchor="middle" font-size="10" fill="#A32D2D">System discrepancies</text>
+
+<!-- ═══ ROW 6: Feature engineering ═══ -->
+<line x1="410" y1="574" x2="410" y2="604" stroke="#A32D2D" stroke-width="1" marker-end="url(#a)"/>
+
+<rect x="160" y="606" width="500" height="56" rx="10" fill="#FAECE7" stroke="#993C1D" stroke-width=".7"/>
+<text x="410" y="628" text-anchor="middle" font-size="13" font-weight="600" fill="#4A1B0C">Feature engineering</text>
+<text x="410" y="646" text-anchor="middle" font-size="11" fill="#993C1D">6 discrepancy pairs + ratio features + z-scores + contextual</text>
+
+<line x1="410" y1="662" x2="410" y2="692" stroke="#993C1D" stroke-width="1" marker-end="url(#a)"/>
+
+<!-- ═══ ROW 7: ML models ═══ -->
+<rect x="80" y="694" width="155" height="50" rx="7" fill="#FAEEDA" stroke="#854F0B" stroke-width=".5"/>
+<text x="158" y="714" text-anchor="middle" font-size="12" font-weight="600" fill="#412402">Supervised ML</text>
+<text x="158" y="730" text-anchor="middle" font-size="10" fill="#854F0B">XGBoost, RF, LR, SVM</text>
+
+<rect x="270" y="694" width="155" height="50" rx="7" fill="#FAEEDA" stroke="#854F0B" stroke-width=".5"/>
+<text x="348" y="714" text-anchor="middle" font-size="12" font-weight="600" fill="#412402">Unsupervised ML</text>
+<text x="348" y="730" text-anchor="middle" font-size="10" fill="#854F0B">Isolation forest, OCSVM</text>
+
+<rect x="460" y="694" width="155" height="50" rx="7" fill="#FAEEDA" stroke="#854F0B" stroke-width=".5"/>
+<text x="538" y="714" text-anchor="middle" font-size="12" font-weight="600" fill="#412402">SHAP explainer</text>
+<text x="538" y="730" text-anchor="middle" font-size="10" fill="#854F0B">Why was this flagged?</text>
+
+<!-- Final -->
+<line x1="348" y1="744" x2="348" y2="768" stroke="#854F0B" stroke-width="1" marker-end="url(#a)"/>
+<line x1="158" y1="744" x2="310" y2="776" stroke="#854F0B" stroke-width=".8" marker-end="url(#a)"/>
+<line x1="538" y1="744" x2="386" y2="776" stroke="#854F0B" stroke-width=".8" marker-end="url(#a)"/>
+
+<rect x="260" y="770" width="300" height="44" rx="8" fill="#FAC775" stroke="#854F0B" stroke-width=".5"/>
+<text x="410" y="796" text-anchor="middle" font-size="13" font-weight="600" fill="#412402" dominant-baseline="central">Anomaly alerts + SHAP explanations</text>
+
+<!-- Discrepancy pairs callout -->
+<rect x="60" y="810" width="700" height="44" rx="6" fill="#f8f8f6" stroke="#ddd" stroke-width=".5"/>
+<text x="410" y="828" text-anchor="middle" font-size="11" fill="#555">6 discrepancy pairs: Reg↔MSF · Reg↔ePHC · Reg↔DHIS2 · MSF↔ePHC · MSF↔DHIS2 · ePHC↔DHIS2</text>
+<text x="410" y="844" text-anchor="middle" font-size="10" fill="#888">Each pair computed for every indicator (ANC, deliveries, BCG, Penta1-3, etc.) per facility per month</text>
+</svg>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#9FE1CB"></div>Register path</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#FAC775"></div>MSF path (new)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#CECBF6"></div>ePHC path</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#B5D4F4"></div>DHIS2 path</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#F7C1C1"></div>Error detection points</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#D3D1C7"></div>Crosswalk / infrastructure</div>
+</div>
+</div>
+</body>
+</html>
